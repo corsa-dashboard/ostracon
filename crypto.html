@@ -52,7 +52,6 @@ p:last-child{margin-bottom:0}
   padding:20px;margin-top:16px}
 
 /* 鍵 */
-.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .kc{background:var(--soft);border-radius:var(--r);padding:16px}
 .kc .who{font-weight:600}
 .kc .role{color:var(--ink2);margin-bottom:10px}
@@ -60,7 +59,7 @@ p:last-child{margin-bottom:0}
 .pub .k{color:var(--ink2);margin-bottom:4px}
 .row2{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
   margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
-.row2 .note{color:var(--ink2)}
+.row2 .note{color:var(--ink2);flex:1;min-width:280px}
 
 /* 15人 */
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
@@ -75,7 +74,8 @@ p:last-child{margin-bottom:0}
 /* ボタン */
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .b{background:var(--card);border:1px solid var(--line);color:var(--ink2);border-radius:var(--r);
-  padding:12px 18px;font:inherit;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+  padding:12px 18px;font:inherit;cursor:pointer;
+  transition:border-color .15s,color .15s,background .15s}
 .b:hover:not(:disabled){border-color:#cdc5b8;color:var(--ink)}
 .b:disabled{opacity:.34;cursor:default}
 .b.p{background:var(--deep);border-color:var(--deep);color:#fff}
@@ -93,16 +93,10 @@ p:last-child{margin-bottom:0}
 .after b{color:var(--ink);font-weight:600}
 
 /* 開ける */
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
-.tr{background:var(--soft);border:1px solid transparent;border-radius:var(--r);padding:16px;
-  text-align:center;transition:border-color .15s,background .15s}
-.tr.given{background:var(--leafT);border-color:#cfe0d4}
-.tr .who{font-weight:600;margin-bottom:12px}
-.gauge{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r);
-  background:var(--soft);color:var(--ink2)}
-.dots{display:flex;gap:6px}
-.dot{width:9px;height:9px;border-radius:999px;background:#ded7cb}
-.dot.on{background:var(--leaf)}
+.open{display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+  background:var(--soft);border-radius:var(--r);padding:16px}
+.open .who{font-weight:600;flex:1;min-width:220px}
+.open .who span{display:block;font-weight:400;color:var(--ink2)}
 
 /* 結果 */
 .res{text-align:center;padding:40px 20px}
@@ -135,7 +129,6 @@ select{background:var(--card);border:1px solid var(--line);color:var(--ink);bord
 
 @media (max-width:760px){
   body{padding:48px 18px 80px}
-  .keys,.three{grid-template-columns:1fr}
   .top{flex-direction:column;gap:20px}
   .check{text-align:left}
 }
@@ -155,23 +148,30 @@ select{background:var(--card);border:1px solid var(--line);color:var(--ink);bord
 
 <div class="lede">
   このページは<b>本物の暗号で動いています。</b>
-  1024ビットの素数の上で計算し、3つに割った鍵でしか開きません。
+  1024ビットの素数の上で計算し、社外の1人が持つ鍵でしか開きません。
   説明を読むためのページではなく、<b>本当にそうなるのかを、その場で試すためのページ</b>です。
   通信はしません。
+  <br><br>
+  実際の仕組みでは、これを<b>役職ごとに1回ずつ</b>やります。ここでは1つぶんを見せています。
 </div>
 
 <div class="sec">
-  <div class="ask">鍵を3つに割る</div>
-  <p>社外の3人が、それぞれ自分だけの鍵を持ちます。
-    3つを足した鍵を知っている人は、この世にいません。</p>
+  <div class="ask">鍵を持つのは、社外の1人</div>
+  <p>社外取締役、監査役、VC ― 会社の中にいない人が1人。その人が自分の端末で鍵を作ります。
+    <b>私たちのサーバーに置くのは、配るほうの鍵だけです。</b>開けるほうの鍵は受け取りません。</p>
   <div class="panel">
-    <div class="keys" id="keys"></div>
+    <div class="kc">
+      <div class="who">社外の受け取り手</div>
+      <div class="role">この人の端末だけにある鍵</div>
+      <div class="mono" id="sec"></div>
+    </div>
     <div class="pub">
       <div class="k">みんなに配る鍵</div>
       <div class="mono" id="pub"></div>
     </div>
     <div class="row2">
-      <div class="note">鍵は3人の端末から出ません。私たちのサーバーには、配る鍵しか置きません。</div>
+      <div class="note">配る鍵からは、開ける鍵を逆算できません。離散対数というやつで、
+        1024ビットではまだ誰にも解けていません。</div>
       <button class="b" id="regen">鍵を作り直す</button>
     </div>
   </div>
@@ -210,14 +210,13 @@ select{background:var(--card);border:1px solid var(--line);color:var(--ink);bord
 </div>
 
 <div class="sec">
-  <div class="ask">3人が揃わないと開かない</div>
-  <p>ひとりずつ自分の鍵を出します。2人までは何も出てきません。
+  <div class="ask">鍵を持つ人が開ける</div>
+  <p>開けられるのはこの1人だけです。私たちにも、会社にも開けられません。
     これは約束ではなく、計算上そうなります。</p>
   <div class="panel">
-    <div class="three" id="three"></div>
-    <div class="gauge">
-      <div class="dots"><span class="dot" id="d0"></span><span class="dot" id="d1"></span><span class="dot" id="d2"></span></div>
-      <span id="gaugeTx">答えを待っています</span>
+    <div class="open">
+      <div class="who">社外の受け取り手<span id="openNote">答えを待っています</span></div>
+      <button class="b" id="openBtn" disabled>鍵を使って開ける</button>
     </div>
   </div>
 </div>
@@ -250,8 +249,12 @@ select{background:var(--card);border:1px solid var(--line);color:var(--ink);bord
   <div class="hon">
     <span class="hd">正直に書きます。</span>
     <ol>
-      <li>社外の3人が<b>全員で手を組めば、人数は分かります。</b>誰が答えたかは分かりません。
-        これを消すにはもう一段の証明が要り、いまは採らない判断をしています。</li>
+      <li><b>鍵を持つ1人は、正確な人数を知ります。</b>誰が答えたかは分かりません。
+        前は社外3人に割って「全員が手を組まないと分からない」形にしていましたが、
+        <b>3人そろえるのが現実に難しく、1人に減らしました。</b>
+        強さを落とした代わりに、動かせる会社が増えます。</li>
+      <li><b>その1人がいなくなったら、二度と開きません。</b>鍵は本人の端末にしかありません。
+        これは欠陥ではなく、そういう作りです。</li>
       <li><b>会社が配った端末で開いたら終わりです。</b>画面を見られていたら暗号は何の役にも立ちません。
         自分の端末で開くことを前提にしています。</li>
       <li><b>全員が答えなくなったら成立しません。</b>答える人が減ると「答えた人＝はいと答えた人」に近づき、
@@ -340,12 +343,7 @@ function sha256(str){
   return h.map(x=>x.toString(16).padStart(8,'0')).join('');
 }
 
-const THREE = [
-  {who:'社外取締役', role:'人を選ぶ責任がある'},
-  {who:'監査役',     role:'見張る義務がある'},
-  {who:'VC',         role:'実質の株主総会'}
-];
-const S = { x:[], h:0n, yes:new Array(N).fill(false), ans:null, sum:null, parts:[null,null,null], tally:null };
+const S = { x:0n, h:0n, yes:new Array(N).fill(false), ans:null, sum:null, tally:null };
 
 const $ = id => document.getElementById(id);
 const cut = (bi, n) => { const s = bi.toString(16); return s.length <= n ? s : s.slice(0,n) + '…'; };
@@ -361,20 +359,13 @@ function selfCheck(){
     `<span class="${ok?'y':'n'}">${ok?'✓':'✕'}</span> ${s}`).join('<br>');
 }
 
-function makeKeys(){
-  S.x = [randBelow(Q), randBelow(Q), randBelow(Q)];
-  S.h = modPow(G, (S.x[0]+S.x[1]+S.x[2]) % Q, P);
-  S.parts = [null,null,null]; S.tally = null;
-  drawKeys(); drawThree(); drawRes();
-}
-function drawKeys(){
-  $('keys').innerHTML = THREE.map((t,i)=>`
-    <div class="kc">
-      <div class="who">${t.who}</div>
-      <div class="role">${t.role}</div>
-      <div class="mono">${cut(S.x[i], 26)}</div>
-    </div>`).join('');
+function makeKey(){
+  S.x = randBelow(Q);
+  S.h = modPow(G, S.x, P);
+  S.tally = null;
+  $('sec').textContent = cut(S.x, 60);
   $('pub').textContent = cut(S.h, 150);
+  drawOpen(); drawRes();
 }
 
 function drawVoters(){
@@ -391,8 +382,8 @@ function setYes(k){
   clearAns(); drawVoters();
 }
 function clearAns(){
-  S.ans=null; S.sum=null; S.parts=[null,null,null]; S.tally=null;
-  drawServer(); drawThree(); drawRes(); drawChecks(null);
+  S.ans=null; S.sum=null; S.tally=null;
+  drawServer(); drawOpen(); drawRes(); drawChecks(null);
   $('verify').disabled = true;
 }
 
@@ -407,8 +398,8 @@ function send(){
     });
     let p1=1n, p2=1n;
     for (const a of ans){ p1 = p1*a.c1 % P; p2 = p2*a.c2 % P; }
-    S.ans = ans; S.sum = {c1:p1, c2:p2}; S.parts=[null,null,null]; S.tally=null;
-    drawServer(); drawThree(); drawRes(); drawChecks(null);
+    S.ans = ans; S.sum = {c1:p1, c2:p2}; S.tally = null;
+    drawServer(); drawOpen(); drawRes(); drawChecks(null);
     $('verify').disabled = false;
     $('send').disabled = false; $('send').textContent = 'もう一度出す';
   }, 24);
@@ -429,31 +420,27 @@ function drawServer(){
     もう一度出せば、同じ答えでも全部ちがう数になります。`;
 }
 
-function drawThree(){
-  $('three').innerHTML = THREE.map((t,i)=>{
-    const g = S.parts[i] !== null;
-    return `<div class="tr${g?' given':''}">
-      <div class="who">${t.who}</div>
-      <button class="b${g?' ok':''}" data-t="${i}" ${!S.sum||g?'disabled':''}>${g?'出しました':'鍵を出す'}</button>
-    </div>`;
-  }).join('');
-  const n = S.parts.filter(x=>x!==null).length;
-  [0,1,2].forEach(i => $('d'+i).classList.toggle('on', i < n));
-  $('gaugeTx').textContent = !S.sum ? '答えを待っています'
-    : n === 0 ? '3人のうち 0人 ― 何も分かりません'
-    : n < 3   ? `3人のうち ${n}人 ― まだ何も出ません`
-    : '3人が揃いました ― 開きました';
-}
-function givePart(i){
-  S.parts[i] = modPow(S.sum.c1, S.x[i], P);
-  if (S.parts.every(x=>x!==null)){
-    let d = 1n;
-    for (const p of S.parts) d = d * p % P;
-    const gT = S.sum.c2 * modInv(d, P) % P;
-    S.tally = null;
-    for (let k=0;k<=N;k++) if (modPow(G, BigInt(k), P) === gT){ S.tally = k; break; }
+function drawOpen(){
+  const b = $('openBtn');
+  if (!S.sum){
+    b.disabled = true; b.className = 'b'; b.textContent = '鍵を使って開ける';
+    $('openNote').textContent = '答えを待っています';
+    return;
   }
-  drawThree(); drawRes();
+  if (S.tally === null){
+    b.disabled = false; b.className = 'b p'; b.textContent = '鍵を使って開ける';
+    $('openNote').textContent = 'この人の端末にある鍵でしか開きません';
+  } else {
+    b.disabled = true; b.className = 'b ok'; b.textContent = '開きました';
+    $('openNote').textContent = '開けたのはこの1人だけです';
+  }
+}
+function openTally(){
+  const d  = modPow(S.sum.c1, S.x, P);
+  const gT = S.sum.c2 * modInv(d, P) % P;
+  S.tally = null;
+  for (let k=0;k<=N;k++) if (modPow(G, BigInt(k), P) === gT){ S.tally = k; break; }
+  drawOpen(); drawRes();
 }
 
 function drawRes(){
@@ -467,11 +454,11 @@ function drawRes(){
   const ok = S.tally >= NEED;
   r.className = 'res ' + (ok ? 'y' : 'n');
   r.innerHTML = `<div class="big">${ok ? '届きます' : '届きません'}</div>
-    <p>${ok ? '社外取締役・監査役・VC に届きます。役員ご本人には届きません。'
+    <p>${ok ? 'この役職について、社外の受け取り手に届きます。役職ご本人には届きません。'
             : '誰にも届きません。答えは期限とともに消えます。'}</p>`;
   $('only').style.display = '';
-  $('only').innerHTML = `社外の3人だけが見る数 ― <b>${S.tally} / ${N}</b>（届くのは${NEED}人から）。
-    この数字は会社には出ません。3人が全員で手を組んだときだけ分かる数です。`;
+  $('only').innerHTML = `鍵を持つ1人だけが見る数 ― <b>${S.tally} / ${N}</b>（届くのは${NEED}人から）。
+    この数字は会社には出ません。誰が答えたかは、この人にも分かりません。`;
 }
 
 function drawChecks(i){
@@ -498,7 +485,7 @@ function drawChecks(i){
 }
 
 selfCheck();
-makeKeys();
+makeKey();
 drawVoters();
 drawServer();
 $('who').innerHTML = [...Array(N).keys()]
@@ -509,15 +496,12 @@ $('voters').addEventListener('click', e=>{
   const i = +el.dataset.i; S.yes[i] = !S.yes[i];
   clearAns(); drawVoters();
 });
-$('three').addEventListener('click', e=>{
-  const b = e.target.closest('button[data-t]'); if (!b || b.disabled) return;
-  givePart(+b.dataset.t);
-});
-$('regen').addEventListener('click', ()=>{ clearAns(); makeKeys(); });
+$('regen').addEventListener('click', ()=>{ clearAns(); makeKey(); });
 $('few').addEventListener('click',  ()=> setYes(2 + Math.floor(Math.random()*6)));
 $('near').addEventListener('click', ()=> setYes(NEED - 1));
 $('over').addEventListener('click', ()=> setYes(NEED + 1));
 $('send').addEventListener('click', send);
+$('openBtn').addEventListener('click', openTally);
 $('verify').addEventListener('click', ()=> drawChecks(+$('who').value));
 </script>
 </body>
