@@ -13,6 +13,8 @@
     文字色 2つ   --ink / --ink2    ＋ 役割色3つ（紺・緑・煉瓦）
     角丸   1つ   12px   ＋ 端末40px・丸いもの999px・チェック印6px
     間隔   16px を基準にする
+
+  この画面に名前は一つも出てこない。出てくるのは役職だけ。
 */
 :root{
   --paper:#f6f3ee;
@@ -53,7 +55,6 @@ body{
   padding:14px 16px;font:inherit;color:var(--ink2);
   text-align:left;cursor:pointer;transition:border-color .15s,color .15s}
 .rail .demo button:hover{border-color:#cdc5b8;color:var(--ink)}
-.rail .demo button.on{border-color:var(--deep);color:var(--deep);background:var(--deepT)}
 .rail .foot{color:var(--ink2)}
 
 /* ───── 端末 ───── */
@@ -69,14 +70,26 @@ body{
 .view{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;
   padding:4px 26px 32px}
 .view::-webkit-scrollbar{width:0}
-.sp{flex:1;min-height:16px}
+
+/* 押すところは、役職がいくつ並んでも必ず画面の中にある。
+   下に隠れたボタンは、無いのと同じ。 */
+.act{position:sticky;bottom:0;margin-top:auto;padding:12px 0 4px;background:var(--card)}
+.act .sub{display:block;width:100%;background:none;border:0;font:inherit;color:var(--ink2);
+  cursor:pointer;padding:14px 0 6px;text-align:center}
+.act .sub:hover{color:var(--ink)}
+/* 固定するのは home と check だけ ― 毎月押す2画面。
+   それ以外は内容の最後に置く。選択肢や注意書きに被るほうが害が大きい。 */
+.act.end{position:static;margin-top:20px}
+.act.end::before{display:none}
+.act::before{content:"";position:absolute;left:0;right:0;top:-24px;height:24px;
+  background:linear-gradient(to bottom,rgba(255,255,255,0),var(--card));pointer-events:none}
 
 /* ───── 文字 ───── */
-.ask{font-size:var(--big);font-weight:600;line-height:1.6;margin-bottom:16px}
+.ask{font-size:var(--big);font-weight:600;line-height:1.6;margin-bottom:12px}
 .say{color:var(--ink2);margin-bottom:16px}
 .say b{color:var(--ink);font-weight:600}
 .say:last-child{margin-bottom:0}
-.lead{margin-bottom:16px}
+.lead{margin-bottom:12px}
 
 /* ───── かたまり ───── */
 .block{background:var(--soft);border-radius:var(--r);padding:16px;margin-bottom:16px}
@@ -95,20 +108,42 @@ body{
 .tip b{color:var(--deep);font-weight:600}
 
 /* ───── 選ぶ ───── */
-.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .opt{display:flex;gap:14px;align-items:flex-start;background:var(--card);
-  border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;cursor:pointer;
+  border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;cursor:pointer;
   transition:border-color .15s,background .15s}
 .opt:hover{border-color:#cdc5b8}
 .opt.on{border-color:var(--deep);background:var(--deepT)}
-.mk{width:20px;height:20px;flex:none;border:1.5px solid #cdc5b8;border-radius:999px;margin-top:4px;
+.mk{width:20px;height:20px;flex:none;border:1.5px solid #cdc5b8;border-radius:6px;margin-top:4px;
   display:flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s}
-.mk.sq{border-radius:6px}
+.mk.rd{border-radius:999px}
 .opt.on .mk{border-color:var(--deep);background:var(--deep)}
-.opt.on .mk::after{content:"";width:7px;height:7px;border-radius:999px;background:#fff}
-.opt.on .mk.sq::after{width:9px;height:5px;border-radius:0;background:none;
+.opt.on .mk::after{content:"";width:9px;height:5px;
   border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);margin-top:-3px}
+.opt.on .mk.rd::after{width:7px;height:7px;border:0;border-radius:999px;background:#fff;
+  transform:none;margin:0}
 .opt .tx span{display:block;color:var(--ink2)}
+
+/* ───── カタログ ───── */
+.grp{color:var(--ink2);margin:20px 0 8px}
+.grp:first-of-type{margin-top:0}
+.cat{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.pick{background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:9px 14px;font:inherit;color:var(--ink2);cursor:pointer;
+  transition:border-color .15s,background .15s,color .15s}
+.pick:hover{border-color:#cdc5b8;color:var(--ink)}
+.pick.on{border-color:var(--deep);background:var(--deep);color:#fff}
+.none{color:var(--ink2);padding:8px 0 4px}
+
+/* ───── 登録済みの役職 ───── */
+.mine{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.row{display:flex;align-items:center;gap:12px;background:var(--soft);
+  border-radius:var(--r);padding:12px 14px}
+.row .nm{flex:1;font-weight:600}
+/* 役職を消すボタン。小さいと誤爆する。見た目は変えずに触れる面積だけ広げる。 */
+.row .del{background:none;border:0;font:inherit;color:var(--ink2);cursor:pointer;
+  padding:10px 12px;margin:-10px -10px -10px 0;border-radius:var(--r)}
+.row .del:hover{color:var(--brick)}
 
 /* ───── 書く ───── */
 .fld{margin-bottom:16px}
@@ -119,6 +154,13 @@ body{
 .inp:focus{outline:0;border-color:var(--deep)}
 .inp::placeholder{color:#b8b0a4}
 .inp.ta{min-height:124px}
+.add{display:flex;gap:8px;margin-bottom:16px}
+.add .inp{flex:1}
+.add button{flex:none;width:92px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);font:inherit;color:var(--ink);cursor:pointer;
+  transition:border-color .15s,opacity .15s}
+.add button:hover:not(:disabled){border-color:#cdc5b8}
+.add button:disabled{opacity:.34;cursor:default}
 .chips{display:flex;gap:8px}
 .chip{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
   padding:13px 4px;font:inherit;color:var(--ink2);cursor:pointer;
@@ -177,14 +219,16 @@ body{
 
 <div class="rail">
   <h1>BOTTOM UP</h1>
-  <p>社員が触る画面です。<b>通信しません。</b>入力した内容は画面を離れると消え、どこにも保存されません。</p>
+  <p>社員が触る画面です。<b>通信しません。</b>入力した内容は画面を離れると消え、どこにも保存されません。
+    <b>名前は一つも出てきません。</b>出てくるのは役職だけです。</p>
   <div class="hd">ためしてみる</div>
   <div class="demo">
-    <button id="dVoice">声が1件上がっている状態にする</button>
-    <button id="dMail">集まったとき、外に届くものを見る</button>
+    <button id="dHome">今月の確認（社員が毎月やること）</button>
+    <button id="dSetup">会社が最初に1回やる設定</button>
+    <button id="dMail">集まったとき、外に届くもの</button>
     <button id="dReset">最初に戻す</button>
   </div>
-  <div class="foot">本来は、声があるかどうかすら他人には見えません。切り替えは確認のためのものです。</div>
+  <div class="foot">役職の一覧は会社ごとに違います。ここでは15人ほどの会社を想定して、6つ登録してある状態にしてあります。</div>
 </div>
 
 <div class="phone">
@@ -196,370 +240,462 @@ body{
 <script>
 'use strict';
 
-const OFFICERS = [
-  {n:'佐藤', t:'事業統括'},
-  {n:'田中', t:'開発統括'},
-  {n:'鈴木', t:'代表'}
+/* ─────────────────────────────────────────────
+   役職カタログ
+   日本の会社で使われている役職を、会社法上の機関から
+   現場の役職まで並べたもの。会社はここから自分のところに
+   実在するものだけを選ぶ。無ければ自分で書き足す。
+   ───────────────────────────────────────────── */
+const CATALOG = [
+  ['会社を代表する人', [
+    '代表取締役社長','代表取締役','代表取締役会長','代表取締役副社長',
+    '代表執行役','代表社員','社長','会長','副社長','副会長','頭取','理事長'
+  ]],
+  ['取締役', [
+    '取締役','専務取締役','常務取締役','取締役会長','取締役副社長',
+    '取締役相談役','社外取締役','社外役員','執行役','業務執行社員','理事'
+  ]],
+  ['CxO', [
+    'CEO','COO','CFO','CTO','CIO','CMO','CHRO','CSO','CRO',
+    'CPO','CISO','CLO','CDO','CCO','CBO'
+  ]],
+  ['執行役員', [
+    '執行役員','上席執行役員','常務執行役員','専務執行役員','首席執行役員'
+  ]],
+  ['監査', [
+    '監査役','常勤監査役','社外監査役','監査等委員','会計参与','内部監査室長'
+  ]],
+  ['相談役・顧問', [
+    '相談役','顧問','特別顧問','名誉会長','名誉顧問','参与','フェロー'
+  ]],
+  ['部門を率いる人', [
+    '本部長','事業部長','統括部長','部長','副部長','次長','部長代理',
+    '室長','局長','支社長','支店長','営業所長','工場長','所長',
+    'センター長','店長','総括','ディレクター'
+  ]],
+  ['現場を率いる人', [
+    '課長','課長代理','係長','主幹','主査','主任','班長','職長',
+    'ゼネラルマネージャー','シニアマネージャー','マネージャー',
+    'グループリーダー','チームリーダー','ユニット長','リーダー'
+  ]]
 ];
-const REASONS = [
-  '決めた理由が共有されない',
-  '一度決めたことが覆る',
-  '成果と評価が結びつかない',
-  '特定の人にだけ不利な扱いがある',
-  '約束したことが実行されない'
+
+/* 会社が登録した役職。ここでは15人ほどの会社を想定した初期値。 */
+const DEFAULT_POSTS = [
+  '代表取締役社長','専務取締役','執行役員','営業部長','開発部長','管理室長'
 ];
+
+const REASON_NOTE = '理由は聞きません。理由を書かせると、書き方で誰か分かってしまうからです。';
 
 const S = {
-  screen:'home',
-  hasVoice:false,
-  raiseWho:null, raiseWhy:[],
-  lawScope:null, lawWhen:'', lawWhat:'', lawProof:null
+  screen : 'home',
+  posts  : DEFAULT_POSTS.slice(),   // 会社が登録した役職
+  picked : [],                      // 今月えらんだ役職
+  draft  : '',                      // 設定画面で書き足し中の文字
+  sent   : false,
+  /* 法令違反のほう */
+  lawTarget : null,                 // 役職名、または '会社'
+  lawWhat   : '',
+  lawWhen   : '',
+  lawProof  : null
 };
 
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c =>
+const $    = id => document.getElementById(id);
+const esc  = s => String(s).replace(/[&<>"']/g, c =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const has  = p => S.picked.indexOf(p) >= 0;
 
-/* どこに持っていくのが一番強いか */
+/* 画面を替えたら、端末の中だけを先頭に戻す。
+   ページごと先頭に飛ばすと、狭い画面で端末が視界から消える。 */
+function go(screen){ S.screen = screen; render(); $('view').scrollTop = 0; }
+
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>t.classList.remove('on'), 1900);
+}
+
+/* ───── 届け先の見当をつける ───── */
 function routeOf(){
   const t = S.lawWhat || '';
-  const labour   = /残業|勤怠|労働|賃金|給与|給料|休憩|休日|安全|長時間|未払|ハラス|パワハラ|セクハラ/.test(t);
-  const consumer = /表示|広告|景品|誇大|偽装|優良誤認|産地|成分/.test(t);
-  if (labour)   return {to:'労働基準監督署', why:'働き方や賃金のことは、ここが一番強く動けます。'};
-  if (consumer) return {to:'消費者庁',       why:'お客さんへの表示や広告のことは、ここが扱います。'};
+  const labour = /残業|勤怠|労働|賃金|給与|給料|休憩|休日|安全|長時間|未払|ハラス|パワハラ|セクハラ|有給|解雇/.test(t);
+  const money  = /表示|広告|景品|誇大|偽装|優良誤認|産地|成分|不当/.test(t);
+  const tax    = /脱税|申告|帳簿|粉飾|架空|二重帳簿|領収書/.test(t);
+  if (labour) return {to:'労働基準監督署', why:'働き方や賃金のことは、ここが一番強く動けます。'};
+  if (money)  return {to:'消費者庁',       why:'お客さんへの表示や広告のことは、ここが扱います。'};
+  if (tax)    return {to:'国税庁',         why:'お金の申告や帳簿のことは、ここが扱います。'};
   return {to:null};
 }
 
-function draftText(){
-  const r = routeOf();
-  return [
-    '【お伝えしたいこと】','',
-    '出し先：' + (r.to || '（未定）'),'',
-    '1．いつ','　' + (S.lawWhen || '（未記入）'),'',
-    '2．何があったか','　' + (S.lawWhat || '（未記入）'),'',
-    '3．証拠になりそうなもの','　' + (S.lawProof || '（未記入）'),'',
-    '※ この文章は本人が作成したものです。',
-    '※ 出した日付を控えてください。'
-  ].join('\n');
-}
-
-/* ───── 画面 ───── */
+/* ─────────────────────────────────────────────
+   画面
+   ───────────────────────────────────────────── */
 const V = {
 
+/* ── 今月の確認 ───────────────────────────── */
 home(){
-  return {back:null, html:`
-    <div class="say lead">今月の確認</div>
-    <div class="ask">気になっていることは、<br>ありますか。</div>
-    <div class="say">毎月1回、社員の全員に同じことを聞いています。
-      誰が何を答えたかは、会社にも、私たちにも分かりません。</div>
-    <div class="sp"></div>
-    <button class="btn p" data-go="noneDone">いまは、ありません</button>
-    <button class="btn s" data-go="raiseWho">気になる人がいます</button>
-    <button class="btn s" data-go="lawIntro">法律に反することを見ました</button>`};
-},
-
-noneDone(){
-  return {back:null, html:`
-    <div class="done">
-      <div class="seal"><svg viewBox="0 0 24 24"><path d="M4 12.5l5.2 5.2L20 7"/></svg></div>
-      <div class="ask">ありがとうございます。</div>
-      <div class="say">また来月、ここで聞きます。</div>
-    </div>
-    <div class="sp"></div>
-    <div class="say">答えたことも、答えなかったことも、どこにも残りません。</div>
-    <button class="btn s" data-go="home">閉じる</button>`};
-},
-
-voice(){
-  const o = OFFICERS[0];
-  return {back:null, html:`
-    <div class="say lead">今月の確認</div>
-    <div class="ask">${o.n}さんについて、<br>同じことを思っている人がいます。</div>
-    <div class="block">
-      <div class="k">挙がっていること</div>
-      <ul class="list">
-        <li>${REASONS[0]}</li>
-        <li>${REASONS[1]}</li>
-        <li>${REASONS[3]}</li>
-      </ul>
-    </div>
-    <div class="say">あなたは、どう思いますか。</div>
-    <div class="sp"></div>
-    <button class="btn p" data-go="kept">私も同じです</button>
-    <button class="btn s" data-go="kept">そうは思いません</button>
-    <div class="say" style="margin:16px 0 0">
-      どちらを押したかは、会社にも、私たちにも分かりません。押したことも残りません。</div>`};
-},
-
-kept(){
-  return {back:null, html:`
-    <div class="done">
-      <div class="seal"><svg viewBox="0 0 24 24"><path d="M4 12.5l5.2 5.2L20 7"/></svg></div>
-      <div class="ask">預かりました。</div>
-      <div class="say">3人に2人が同じことを思っていたら、社外の3人に届きます。
-        そうでなければ、何も起きずに消えます。</div>
-    </div>
-    <div class="sp"></div>
-    <div class="say">何人が押したかは、<b>私たちにも分かりません。</b>
-      届くときも、人数は誰にも知らせません。</div>
-    <button class="btn s" data-go="voice">閉じる</button>`};
-},
-
-raiseWho(){
-  return {back:'home', html:`
-    <div class="ask">誰のことですか。</div>
+  const n = S.picked.length;
+  return `
+    <div class="ask">今月の確認</div>
+    <div class="say lead">任せられないと思う役職はありますか。</div>
     <div class="opts">
-      ${OFFICERS.map((o,i)=>`
-        <div class="opt${S.raiseWho===i?' on':''}" data-who="${i}">
+      ${S.posts.map(p=>`
+        <div class="opt${has(p)?' on':''}" data-post="${esc(p)}">
           <div class="mk"></div>
-          <div class="tx">${o.n}さん<span>${o.t}</span></div>
+          <div class="tx">${esc(p)}</div>
         </div>`).join('')}
     </div>
-    <div class="sp"></div>
-    <button class="btn p" data-go="raiseWhy" ${S.raiseWho===null?'disabled':''}>次へ</button>`};
+    <div class="say">全員が毎月出します。<b>出したこと自体は、何の情報にもなりません。</b></div>
+    <div class="act">
+      <button class="btn p" id="toCheck">${n ? `${n}つ選んで出す` : 'ありません、で出す'}</button>
+      <button class="sub" id="toLaw">法律に反することを見た</button>
+    </div>`;
 },
 
-raiseWhy(){
-  return {back:'raiseWho', html:`
-    <div class="ask">何が起きていますか。</div>
-    <div class="opts">
-      ${REASONS.map((r,i)=>`
-        <div class="opt${S.raiseWhy.includes(i)?' on':''}" data-why="${i}">
-          <div class="mk sq"></div><div class="tx">${r}</div>
-        </div>`).join('')}
-    </div>
-    <div class="say">自由に書く欄はありません。15人の会社では、<b>書き方で誰か分かってしまう</b>からです。</div>
-    <div class="sp"></div>
-    <button class="btn p" data-go="raiseCheck" ${S.raiseWhy.length?'':'disabled'}>次へ</button>`};
-},
-
-raiseCheck(){
-  const o = OFFICERS[S.raiseWho];
-  return {back:'raiseWhy', html:`
-    <div class="ask">これで預けます。</div>
-    <div class="block">
-      <div class="k">誰のことか</div>
-      <div class="v">${o.n}さん<span>${o.t}</span></div>
-    </div>
-    <div class="block">
-      <div class="k">挙げたこと</div>
-      <ul class="list">${S.raiseWhy.map(i=>`<li>${REASONS[i]}</li>`).join('')}</ul>
-    </div>
+/* ── 確認 ─────────────────────────────────── */
+check(){
+  const n = S.picked.length;
+  return `
+    <div class="ask">これで出します。</div>
+    ${n ? `
+      <div class="block">
+        <div class="k">任せられないと思う役職</div>
+        ${S.picked.map(p=>`<div class="v">${esc(p)}</div>`).join('')}
+      </div>` : `
+      <div class="block">
+        <div class="k">今月</div>
+        <div class="v">ありません</div>
+      </div>`}
+    <div class="say">出したあと、取り消せます。今月の確認が閉じるまでは、何度でも出し直せます。</div>
     <div class="tip">
-      <b>あなたのほかに2人が同じ人を選んだとき、はじめて声として立ちます。</b>
-      それまでは、誰の目にも触れません。あなたが誰かは、その2人にも分かりません。</div>
-    <div class="sp"></div>
-    <button class="btn p" data-go="raised">預ける</button>
-    <div class="say" style="margin:16px 0 0">預けたあとは、取り消せません。</div>`};
+      <b>誰が何を出したかは、会社にも、私たちにも分かりません。</b>
+      出した中身は、この端末を出る前に暗号になります。
+    </div>
+    <div class="say">${REASON_NOTE}</div>
+    <div class="act">
+      <button class="btn p" id="send">出す</button>
+      <button class="btn t" id="backHome">えらび直す</button>
+    </div>`;
 },
 
-raised(){
-  return {back:null, html:`
+/* ── 預かりました ─────────────────────────── */
+done(){
+  return `
     <div class="done">
-      <div class="seal"><svg viewBox="0 0 24 24"><path d="M4 12.5l5.2 5.2L20 7"/></svg></div>
+      <div class="seal"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
       <div class="ask">預かりました。</div>
-      <div class="say">あと2人が同じことを思ったら、来月の確認に出ます。</div>
+      <div class="say">今月の確認は、7日に閉じます。</div>
     </div>
-    <div class="sp"></div>
-    <div class="say">立たなければ、期限とともに消えます。あなたに連絡は行きません。</div>
-    <button class="btn s" data-go="home">閉じる</button>`};
+    <div class="block">
+      <div class="k">このあと</div>
+      <div class="v">3人に2人が同じことを思っていたら、社外の受け取り手に届きます。<span>届くのは役職の名前だけです。人数も割合も、誰にも出ません。</span></div>
+    </div>
+    <div class="act end">
+      <button class="btn s" id="backHome">出し直す</button>
+      <button class="btn t" id="close">閉じる</button>
+    </div>`;
 },
 
+/* ── 会社が最初に1回やる設定 ──────────────── */
+setup(){
+  const ok = S.draft.trim().length > 0 && S.posts.indexOf(S.draft.trim()) < 0;
+  return `
+    <div class="ask">この会社にある役職を<br>えらんでください。</div>
+    <div class="say lead">社員の画面には、ここで選んだものだけが出ます。
+      <b>実在しない役職は入れないでください。</b>選択肢が多いほど押されなくなります。</div>
+
+    ${S.posts.length ? `
+      <div class="block" style="background:none;padding:0;margin-bottom:8px">
+        <div class="k">登録ずみ（${S.posts.length}）</div>
+      </div>
+      <div class="mine">
+        ${S.posts.map(p=>`
+          <div class="row">
+            <div class="nm">${esc(p)}</div>
+            <button class="del" data-del="${esc(p)}">外す</button>
+          </div>`).join('')}
+      </div>` : `<div class="none">まだ一つも登録されていません。</div>`}
+
+    <div class="say lead" style="margin-top:20px">ここに無い役職は、自分で書いてください。</div>
+    <div class="add">
+      <input class="inp" id="newPost" placeholder="例：営業推進室長" value="${esc(S.draft)}">
+      <button id="addPost" ${ok?'':'disabled'}>足す</button>
+    </div>
+
+    <div class="say lead">よく使われる役職</div>
+    ${CATALOG.map(([g,items])=>`
+      <div class="grp">${esc(g)}</div>
+      <div class="cat">
+        ${items.map(p=>`
+          <button class="pick${S.posts.indexOf(p)>=0?' on':''}" data-add="${esc(p)}">${esc(p)}</button>
+        `).join('')}
+      </div>`).join('')}
+
+    <div class="act end">
+      <button class="btn p" id="doneSetup">これで決める</button>
+    </div>`;
+},
+
+/* ── 法令違反：入口 ───────────────────────── */
 lawIntro(){
-  return {back:'home', html:`
+  const t = S.lawTarget;
+  return `
     <div class="ask">法律に反することを見た</div>
-    <div class="say">どこに言えばいいか、一緒に調べます。</div>
+    <div class="say lead">これは、毎月の確認とは<b>別の箱</b>です。混ざりません。</div>
     <div class="hon">
-      <span class="hd">ここに書いたことは、私たちには届きません。</span>
-      送信ボタンはありません。作れるのは、<b>あなたが自分で持っていくための文章</b>だけです。</div>
-    <div class="say">どちらのことですか。</div>
+      <span class="hd">先に言っておきます</span>
+      いまのBOTTOM UPは、これを<b>受け取りません。</b>送信ボタンはありません。
+      作れるのは、<b>あなたが自分で持っていくための文章だけ</b>です。
+      受け取ると、守れないのに守るふりをすることになるからです。
+    </div>
+    <div class="say">どこのことですか。</div>
     <div class="opts">
-      <div class="opt${S.lawScope==='person'?' on':''}" data-scope="person">
-        <div class="mk"></div>
-        <div class="tx">誰か個人の行い<span>ハラスメント、経費の私物化など</span></div>
-      </div>
-      <div class="opt${S.lawScope==='company'?' on':''}" data-scope="company">
-        <div class="mk"></div>
-        <div class="tx">会社そのものの行い<span>サービス残業、偽装、安全の不備など</span></div>
+      ${S.posts.map(p=>`
+        <div class="opt${t===p?' on':''}" data-target="${esc(p)}">
+          <div class="mk rd"></div><div class="tx">${esc(p)}</div>
+        </div>`).join('')}
+      <div class="opt${t==='会社'?' on':''}" data-target="会社">
+        <div class="mk rd"></div>
+        <div class="tx">会社そのもの<span>特定の役職ではなく、会社としてやっている</span></div>
       </div>
     </div>
-    ${S.lawScope==='company'?`<div class="say">
-      会社そのもののことは、<b>「気になる人がいます」とは繋がりません。</b>別のものとして扱います。</div>`:''}
-    <div class="sp"></div>
-    <button class="btn p" data-go="lawWhat" ${S.lawScope?'':'disabled'}>次へ</button>`};
+    <div class="act end">
+      <button class="btn p" id="toWhat" ${t?'':'disabled'}>すすむ</button>
+      <button class="btn t" id="backHome">やめる</button>
+    </div>`;
 },
 
+/* ── 法令違反：何があったか ───────────────── */
 lawWhat(){
-  const ok = (S.lawWhat||'').trim().length >= 15 && !!S.lawProof;
-  return {back:'lawIntro', html:`
-    <div class="ask">何があったか</div>
+  const ok = S.lawWhat.trim().length >= 10;
+  return `
+    <div class="ask">何があったか、<br>書いてください。</div>
+    <div class="say lead">ここに書いたものは<b>どこにも送られません。</b>画面を離れると消えます。</div>
     <div class="fld">
-      <label>いつ</label>
-      <input class="inp" id="iWhen" placeholder="2026年11月から、いまも続いている" value="${esc(S.lawWhen)}">
+      <label>いつのことですか</label>
+      <input class="inp" id="w1" placeholder="例：2026年11月から、いまも続いている" value="${esc(S.lawWhen)}">
     </div>
     <div class="fld">
-      <label>見たこと、起きたことだけ</label>
-      <textarea class="inp ta" id="iWhat" placeholder="残業した分が勤怠に入っていない。11月は実際より40時間少なく記録されていた。">${esc(S.lawWhat)}</textarea>
+      <label>何がありましたか</label>
+      <textarea class="inp ta" id="w2" placeholder="見たこと、聞いたことを、そのまま書いてください。">${esc(S.lawWhat)}</textarea>
     </div>
     <div class="fld">
-      <label>証拠になりそうなもの</label>
+      <label>残っているものはありますか</label>
       <div class="chips">
         ${['ある','一部ある','ない'].map(c=>`
           <button class="chip${S.lawProof===c?' on':''}" data-proof="${c}">${c}</button>`).join('')}
       </div>
     </div>
-    <div class="say">思ったことや評価は書かないでください。<b>事実だけのほうが強いからです。</b></div>
-    <div class="sp"></div>
-    <button class="btn p" data-go="lawRoute" ${ok?'':'disabled'}>どこに言えばいいか調べる</button>`};
+    <div class="act end">
+      <button class="btn p" id="toRoute" ${ok?'':'disabled'}>持っていき先を見る</button>
+    </div>`;
 },
 
+/* ── 法令違反：持っていき先 ───────────────── */
 lawRoute(){
   const r = routeOf();
-  if (!r.to) return {back:'lawWhat', html:`
-    <div class="ask">ここでは決められませんでした。</div>
-    <div class="say">書かれたことからは、どこに持っていくのが一番強いか判断できませんでした。
-      書き方を変えると変わることがあります。</div>
-    <div class="tip">出す先を間違えると、法律で守られないことがあります。
-      <b>ここは当てずっぽうで決めません。</b></div>
-    <div class="sp"></div>
-    <button class="btn s" data-go="lawWhat">書き直す</button>`};
-  return {back:'lawWhat', html:`
-    <div class="say lead">持っていく先</div>
-    <div class="ask">${r.to}</div>
-    <div class="say">${r.why}会社の中に窓口がないため、社内に言うより強く守られます。</div>
-    <div class="hon">
-      <span class="hd">私たちは、これを受け取りません。</span>
-      受け取っても、<b>いまのあなたを守る力がない</b>からです。
-      守れないのに受け取るのが、いちばん危ないと考えています。</div>
+  return `
+    <div class="ask">${r.to ? `${esc(r.to)}に<br>持っていくのが早いです。` : 'どこに持っていくか、<br>決めましょう。'}</div>
+    ${r.to ? `
+      <div class="block">
+        <div class="k">持っていき先</div>
+        <div class="v">${esc(r.to)}<span>${esc(r.why)}</span></div>
+      </div>` : `
+      <div class="say lead">書かれた内容からは、どこが一番強く動けるか決められませんでした。
+        まずは会社の外の相談窓口に、そのまま持っていくのが確実です。</div>`}
     <div class="tip">
-      出したあと1年以内に解雇や懲戒があったら、それは通報が理由だと法律が推定します。
-      <b>出した日付を、必ず自分で控えてください。</b></div>
-    <div class="sp"></div>
-    <button class="btn p" data-go="lawDraft">持っていく文章を作る</button>`};
-},
-
-lawDraft(){
-  return {back:'lawRoute', html:`
-    <div class="ask">持っていく文章</div>
-    <div class="say">この文章は、この画面の外に出ません。送信ボタンはありません。</div>
-    <div class="draft">${esc(draftText())}</div>
+      <b>2026年12月1日から、法律が変わりました。</b>
+      通報したことを理由に解雇や懲戒をすると、会社に刑事罰がつきます。
+      通報から1年以内の解雇や懲戒は、通報が理由だったと推定されます。
+    </div>
     <div class="hon">
-      <span class="hd">出す前に、もう一度だけ。</span>
-      事実でないことを書くと、守られないどころか<b>あなたのほうが責められます。</b>
-      書いたことが本当に見たことか、確かめてください。</div>
-    <div class="sp"></div>
-    <button class="btn p" id="bCopy">文章をコピーする</button>
-    <button class="btn t" data-go="home">消して閉じる</button>`};
+      <span class="hd">ただし</span>
+      これは<b>起きたあとに戦える</b>という話で、<b>起きないという話ではありません。</b>
+      BOTTOM UPはあなたを守れません。守れるのは、記録と日付だけです。
+    </div>
+    <div class="act end">
+      <button class="btn p" id="toDraft">持っていく文章を作る</button>
+    </div>`;
 },
 
-mail(){
-  return {back:'home', html:`
-    <div class="mail">
-      <div class="say" style="margin:0">BOTTOM UP からのお知らせ</div>
-      <div class="subj">貴投資先について、<br>お伝えすることがあります</div>
-      <div>以下の事実をお知らせします。</div>
-      <div class="q">2027年2月3日、ある役員について「この人には任せられない」という声が、
-        役員を除く社員の3人に2人以上から集まりました。</div>
-      <div class="say">何人が答えたか、誰が答えたかは、お伝えしません。
-        <b>私たちにも分かりません。</b>声を上げた人も分かりません。
-        この知らせに、私たちの意見や評価は入っていません。</div>
-      <div class="to">
-        <div class="k">お送りした先</div>
-        <div class="r">主要株主（投資先の担当の方）</div>
-        <div class="r">社外取締役</div>
-        <div class="r">監査役</div>
-        <div class="k" style="margin-top:16px">お送りしていない先</div>
-        <div class="r x">当該の役員ご本人</div>
-        <div class="r x">社内のほかの社員</div>
-      </div>
-    </div>`};
-}
+/* ── 法令違反：文面 ───────────────────────── */
+lawDraft(){
+  const r = routeOf();
+  return `
+    <div class="ask">これを持っていってください。</div>
+    <div class="say lead">この端末の中だけで作っています。<b>どこにも送っていません。</b></div>
+    <div class="draft">${esc(draftText())}</div>
+    <div class="block">
+      <div class="k">持っていったら</div>
+      <div class="v">その日付を控えてください<span>${r.to?esc(r.to)+'に':''}いつ持っていったかが、あとで一番効きます。</span></div>
+    </div>
+    <div class="act end">
+      <button class="btn p" id="copy">文章をコピーする</button>
+      <button class="btn t" id="backHome">閉じる</button>
+    </div>`;
+},
 
+/* ── 外に届くもの ─────────────────────────── */
+mail(){
+  const p = S.posts[0] || '代表取締役社長';
+  return `
+    <div class="mail">
+      <div class="say">社外の受け取り手に届くもの</div>
+      <div class="subj">${esc(p)}について、<br>届きました。</div>
+      <div class="say">${esc(p)}について「この人には任せられない」という声が、
+        役員を除く社員の3人に2人を超えました。</div>
+      <div class="q">届きました</div>
+      <div class="say">人数は書きません。割合も書きません。
+        <b>15人の会社で「75%」と書けば、9人だと一瞬で逆算されるからです。</b></div>
+      <div class="say">理由も書きません。聞いていないからです。</div>
+      <div class="to">
+        <div class="k">届いた先</div>
+        <div class="r">社外の受け取り手</div>
+        <div class="r x">会社の中には、誰にも届いていません</div>
+        <div class="r x">${esc(p)}本人にも届いていません</div>
+      </div>
+    </div>`;
+}
 };
 
-/* ───── 描く ───── */
+/* ───── 持っていく文章 ───── */
+function draftText(){
+  const r = routeOf();
+  const t = S.lawTarget === '会社'
+    ? '会社として（特定の役職の話ではありません）'
+    : `${S.lawTarget}について`;
+  return [
+    r.to ? `${r.to} ご担当者さま` : 'ご担当者さま',
+    '',
+    '勤務先で、法令に反すると思われることを見ましたので、お知らせします。',
+    '',
+    `【いつ】 ${S.lawWhen || '（書いてください）'}`,
+    `【どこの話か】 ${t}`,
+    `【何があったか】`,
+    S.lawWhat || '（書いてください）',
+    `【残っているもの】 ${S.lawProof || '（書いてください）'}`,
+    '',
+    '公益通報者保護法にもとづく通報として扱っていただけますと幸いです。',
+    'この通報をしたことが勤務先に伝わらないよう、お取り扱いをお願いいたします。'
+  ].join('\n');
+}
+
+/* ─────────────────────────────────────────────
+   描く
+   ───────────────────────────────────────────── */
+const BACK = { check:'home', done:null, setup:null, lawIntro:'home',
+               lawWhat:'lawIntro', lawRoute:'lawWhat', lawDraft:'lawRoute', mail:'home' };
+
 function render(){
-  const v = V[S.screen]();
-  $('nav').innerHTML = v.back ? `<button class="back" data-go="${v.back}">← 戻る</button>` : '';
-  $('view').innerHTML = v.html;
-  $('view').scrollTop = 0;
-  $('dVoice').classList.toggle('on', S.hasVoice);
-}
-/* 入力中は作り直さない。ボタンの可否だけ更新する */
-function softUpdate(){
-  const tmp = document.createElement('div');
-  tmp.innerHTML = V[S.screen]().html;
-  const now = $('view').querySelectorAll('.btn');
-  const nxt = tmp.querySelectorAll('.btn');
-  now.forEach((b,i) => { if (nxt[i]) b.disabled = nxt[i].disabled; });
-}
-function go(s){ S.screen = s; render(); }
-function toast(t){
-  const el = $('toast'); el.textContent = t; el.classList.add('on');
-  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('on'), 2000);
+  $('view').innerHTML = V[S.screen]();
+  const b = BACK[S.screen];
+  $('nav').innerHTML = b ? `<button class="back" data-go="${b}">もどる</button>` : '';
 }
 
-/* ───── 触る ───── */
-$('view').addEventListener('click', e => {
-  const b = e.target.closest('[data-go]');
-  if (b){ if (!b.disabled) go(b.dataset.go); return; }
+/* 入力中にフォーカスを失わせないため、ボタンの出し入れだけ別にする */
+function softSetup(){
+  const v  = $('newPost').value;
+  S.draft  = v;
+  const ok = v.trim().length > 0 && S.posts.indexOf(v.trim()) < 0;
+  $('addPost').disabled = !ok;
+}
 
-  const who = e.target.closest('[data-who]');
-  if (who){ S.raiseWho = +who.dataset.who; render(); return; }
+function wire(){
+  const phone = document.querySelector('.phone');
 
-  const why = e.target.closest('[data-why]');
-  if (why){
-    const i = +why.dataset.why;
-    S.raiseWhy = S.raiseWhy.includes(i)
-      ? S.raiseWhy.filter(x => x !== i)
-      : [...S.raiseWhy, i].sort((a,b)=>a-b);
-    render(); return;
-  }
-  const sc = e.target.closest('[data-scope]');
-  if (sc){ S.lawScope = sc.dataset.scope; render(); return; }
+  phone.onclick = e => {
+    const t = e.target;
 
-  const pf = e.target.closest('[data-proof]');
-  if (pf){ S.lawProof = pf.dataset.proof; render(); return; }
+    const goEl = t.closest('[data-go]');
+    if (goEl) return go(goEl.dataset.go);
 
-  if (e.target.id === 'bCopy') copyDraft();
-});
-$('nav').addEventListener('click', e => {
-  const b = e.target.closest('[data-go]');
-  if (b) go(b.dataset.go);
-});
-$('view').addEventListener('input', e => {
-  if (e.target.id === 'iWhen') S.lawWhen = e.target.value;
-  if (e.target.id === 'iWhat') S.lawWhat = e.target.value;
-  softUpdate();
-});
+    /* 今月の確認：役職をえらぶ */
+    const opt = t.closest('[data-post]');
+    if (opt){
+      const p = opt.dataset.post;
+      const i = S.picked.indexOf(p);
+      if (i < 0) S.picked.push(p); else S.picked.splice(i,1);
+      return render();
+    }
 
-function copyDraft(){
-  const t = draftText();
-  const done = ok => toast(ok ? 'コピーしました' : 'コピーできませんでした');
-  const fallback = () => {
-    const ta = document.createElement('textarea');
-    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    let ok = false; try { ok = document.execCommand('copy'); } catch(_){}
-    document.body.removeChild(ta); done(ok);
+    /* 設定：カタログから足す・外す */
+    const add = t.closest('[data-add]');
+    if (add){
+      const p = add.dataset.add;
+      const i = S.posts.indexOf(p);
+      if (i < 0) S.posts.push(p);
+      else { S.posts.splice(i,1); S.picked = S.picked.filter(x=>x!==p); }
+      return render();
+    }
+    const del = t.closest('[data-del]');
+    if (del){
+      S.posts  = S.posts.filter(x => x !== del.dataset.del);
+      S.picked = S.picked.filter(x => x !== del.dataset.del);
+      return render();
+    }
+
+    /* 法令違反：宛先 */
+    const tgt = t.closest('[data-target]');
+    if (tgt){ S.lawTarget = tgt.dataset.target; return render(); }
+
+    const pr = t.closest('[data-proof]');
+    if (pr){ S.lawProof = pr.dataset.proof; return render(); }
+
+    switch (t.id){
+      case 'toCheck':   return go('check');
+      case 'send':      S.sent = true; return go('done');
+      case 'backHome':  return go('home');
+      case 'close':     S.picked = []; S.sent = false; return go('home');
+      case 'toLaw':     return go('lawIntro');
+      case 'toWhat':    return go('lawWhat');
+      case 'toRoute':   return go('lawRoute');
+      case 'toDraft':   return go('lawDraft');
+      case 'addPost': {
+        const v = $('newPost').value.trim();
+        if (v && S.posts.indexOf(v) < 0){ S.posts.push(v); S.draft = ''; render(); }
+        return;
+      }
+      case 'doneSetup':
+        toast(`${S.posts.length}つ登録しました`);
+        return go('home');
+      case 'copy':
+        navigator.clipboard.writeText(draftText())
+          .then(()=>toast('コピーしました'))
+          .catch(()=>toast('コピーできませんでした'));
+        return;
+    }
   };
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(t).then(() => done(true), fallback);
-  } else fallback();
+
+  phone.oninput = e => {
+    switch (e.target.id){
+      case 'newPost': return softSetup();
+      case 'w1': S.lawWhen = e.target.value; break;
+      case 'w2': S.lawWhat = e.target.value;
+                 $('toRoute').disabled = S.lawWhat.trim().length < 10; break;
+    }
+  };
+
+  phone.onkeydown = e => {
+    if (e.target.id === 'newPost' && e.key === 'Enter'){
+      e.preventDefault();
+      const v = $('newPost').value.trim();
+      if (v && S.posts.indexOf(v) < 0){ S.posts.push(v); S.draft = ''; render(); }
+    }
+  };
 }
 
-/* ───── 左のレール ───── */
-$('dVoice').addEventListener('click', () => {
-  S.hasVoice = !S.hasVoice;
-  go(S.hasVoice ? 'voice' : 'home');
-});
-$('dMail').addEventListener('click', () => go('mail'));
-$('dReset').addEventListener('click', () => {
-  S.hasVoice = false; S.raiseWho = null; S.raiseWhy = [];
-  S.lawScope = null; S.lawWhen = ''; S.lawWhat = ''; S.lawProof = null;
+$('dHome') .onclick = ()=>{ go('home'); };
+$('dSetup').onclick = ()=>{ S.draft=''; go('setup'); };
+$('dMail') .onclick = ()=>{ go('mail'); };
+$('dReset').onclick = ()=>{
+  S.posts = DEFAULT_POSTS.slice();
+  S.picked = []; S.draft = ''; S.sent = false;
+  S.lawTarget = null; S.lawWhat = ''; S.lawWhen = ''; S.lawProof = null;
   go('home');
-});
+};
 
+wire();
 render();
 </script>
 </body>
