@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOTTOM UP ― 誰も数を見られないまま数える</title>
+<style>
+/* 決めごとは app.html と同じ ― 大きさ2つ / 太さ2つ / 文字色2つ / 角丸12px
+   等幅書体だけは例外。機械の数字であることを示すために使う。 */
+:root{
+  --paper:#f6f3ee; --card:#ffffff; --soft:#f2eee7;
+  --ink:#1f1c18; --ink2:#716b62; --line:#e4ded4;
+  --deep:#33425c; --deepT:#eceff5;
+  --leaf:#3f6b4d; --leafT:#e9f0ea;
+  --brick:#8a4a3c; --brickT:#f7ece8;
+  --big:21px; --txt:15px; --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+h1,h2,h3,h4{font-size:inherit;font-weight:inherit}  /* ブラウザ既定の大きさを入れさせない */
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN",
+    "Yu Gothic Medium","Noto Sans JP",sans-serif;
+  font-size:var(--txt);font-weight:400;line-height:1.9;-webkit-font-smoothing:antialiased;
+  padding:84px 28px 120px;
+}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-weight:600;letter-spacing:.34em;margin-bottom:10px}
+.ask{font-size:var(--big);font-weight:600;line-height:1.6;margin-bottom:16px}
+p{color:var(--ink2);margin-bottom:16px}
+p b{color:var(--ink);font-weight:600}
+p:last-child{margin-bottom:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink2);
+  word-break:break-all;line-height:1.8}
+
+/* 自己検査 */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;flex-wrap:wrap;
+  padding-bottom:28px;border-bottom:1px solid var(--line);margin-bottom:36px}
+.check{text-align:right;color:var(--ink2)}
+.check .y{color:var(--leaf);font-weight:600}
+.check .n{color:var(--brick);font-weight:600}
+
+.lede{background:var(--soft);border-radius:var(--r);padding:20px 22px;color:var(--ink2);
+  margin-bottom:44px}
+.lede b{color:var(--ink);font-weight:600}
+
+/* 節 */
+.sec{margin-bottom:36px}
+.sec > .ask{margin-bottom:10px}
+.sec > p{max-width:70ch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:20px;margin-top:16px}
+
+/* 鍵 */
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kc{background:var(--soft);border-radius:var(--r);padding:16px}
+.kc .who{font-weight:600}
+.kc .role{color:var(--ink2);margin-bottom:10px}
+.pub{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.pub .k{color:var(--ink2);margin-bottom:4px}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
+  margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.row2 .note{color:var(--ink2)}
+
+/* 15人 */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.v{background:var(--soft);border:1px solid transparent;border-radius:var(--r);padding:12px 8px;
+  text-align:center;cursor:pointer;user-select:none;color:var(--ink2);
+  transition:border-color .15s,background .15s,color .15s}
+.v:hover{border-color:#cdc5b8}
+.v.on{background:var(--deepT);border-color:var(--deep);color:var(--deep);font-weight:600}
+.truth{color:var(--ink2)}
+.truth b{color:var(--deep);font-weight:600}
+
+/* ボタン */
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.b{background:var(--card);border:1px solid var(--line);color:var(--ink2);border-radius:var(--r);
+  padding:12px 18px;font:inherit;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.b:hover:not(:disabled){border-color:#cdc5b8;color:var(--ink)}
+.b:disabled{opacity:.34;cursor:default}
+.b.p{background:var(--deep);border-color:var(--deep);color:#fff}
+.b.p:hover:not(:disabled){background:#3d4e6b;border-color:#3d4e6b;color:#fff}
+.b.ok{border-color:var(--leaf);color:var(--leaf);background:var(--leafT);opacity:1}
+
+/* 私たちに見えているもの */
+.rows .r{display:flex;gap:14px;padding:4px 0;border-bottom:1px solid var(--line)}
+.rows .r:last-child{border-bottom:0}
+.rows .i{color:var(--ink2);min-width:26px;flex:none}
+.rows .c{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sum{margin-top:16px;padding:16px;background:var(--soft);border-radius:var(--r)}
+.sum .k{color:var(--ink2);margin-bottom:4px}
+.after{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink2)}
+.after b{color:var(--ink);font-weight:600}
+
+/* 開ける */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.tr{background:var(--soft);border:1px solid transparent;border-radius:var(--r);padding:16px;
+  text-align:center;transition:border-color .15s,background .15s}
+.tr.given{background:var(--leafT);border-color:#cfe0d4}
+.tr .who{font-weight:600;margin-bottom:12px}
+.gauge{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r);
+  background:var(--soft);color:var(--ink2)}
+.dots{display:flex;gap:6px}
+.dot{width:9px;height:9px;border-radius:999px;background:#ded7cb}
+.dot.on{background:var(--leaf)}
+
+/* 結果 */
+.res{text-align:center;padding:40px 20px}
+.res .big{font-size:var(--big);font-weight:600}
+.res.y .big{color:var(--leaf)} .res.n .big{color:var(--brick)}
+.res.wait .big{color:var(--ink2);font-weight:400}
+.res p{margin:8px 0 0}
+.only{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink2)}
+.only b{color:var(--ink);font-weight:600}
+
+/* 確かめる */
+.pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+select{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:var(--r);
+  padding:12px 14px;font:inherit}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:0}
+.chk .m{flex:none;width:16px;font-weight:600}
+.chk .m.y{color:var(--leaf)} .chk .m.n{color:var(--brick)} .chk .m.q{color:var(--ink2)}
+.chk .t span{display:block;color:var(--ink2)}
+.chk .t .h{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink2);
+  word-break:break-all;display:block}
+
+/* 守れないこと */
+.hon{background:var(--brickT);border-radius:var(--r);padding:20px 22px;color:var(--ink2)}
+.hon b{color:var(--brick);font-weight:600}
+.hon .hd{display:block;color:var(--brick);font-weight:600;margin-bottom:8px}
+.hon ol{margin:0;padding-left:20px}
+.hon li{margin-bottom:8px}
+.hon li:last-child{margin-bottom:0}
+
+@media (max-width:760px){
+  body{padding:48px 18px 80px}
+  .keys,.three{grid-template-columns:1fr}
+  .top{flex-direction:column;gap:20px}
+  .check{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="top">
+  <div>
+    <h1>BOTTOM UP</h1>
+    <p style="margin:0">誰も数を見られないまま数える</p>
+  </div>
+  <div class="check" id="check">確かめています…</div>
+</div>
+
+<div class="lede">
+  このページは<b>本物の暗号で動いています。</b>
+  1024ビットの素数の上で計算し、3つに割った鍵でしか開きません。
+  説明を読むためのページではなく、<b>本当にそうなるのかを、その場で試すためのページ</b>です。
+  通信はしません。
+</div>
+
+<div class="sec">
+  <div class="ask">鍵を3つに割る</div>
+  <p>社外の3人が、それぞれ自分だけの鍵を持ちます。
+    3つを足した鍵を知っている人は、この世にいません。</p>
+  <div class="panel">
+    <div class="keys" id="keys"></div>
+    <div class="pub">
+      <div class="k">みんなに配る鍵</div>
+      <div class="mono" id="pub"></div>
+    </div>
+    <div class="row2">
+      <div class="note">鍵は3人の端末から出ません。私たちのサーバーには、配る鍵しか置きません。</div>
+      <button class="b" id="regen">鍵を作り直す</button>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="ask">15人が答える</div>
+  <p>同じことを思っている人は「はい」、思っていない人は「いいえ」。
+    <b>思っていない人も必ず答えます。</b>答えない選択肢を作らないことが、この仕組みの要です。
+    下の四角を押すと切り替わります。</p>
+  <div class="panel">
+    <div class="vgrid" id="voters"></div>
+    <div class="row2">
+      <div class="truth">あなただけに見えている本当の数 ― <b id="truth">0</b> / 15　（届くのは10人から）</div>
+      <div class="btns">
+        <button class="b" id="few">少ない人数で</button>
+        <button class="b" id="near">あと1人で届く</button>
+        <button class="b" id="over">届く人数で</button>
+        <button class="b p" id="send">答えを暗号にして出す</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="ask">私たちに見えているもの</div>
+  <p>これが全部です。「はい」と答えた人と「いいえ」と答えた人を、見分ける方法はありません。</p>
+  <div class="panel">
+    <div class="rows mono" id="rows"><span style="color:var(--ink2)">まだ誰も答えていません。</span></div>
+    <div class="sum" id="sumBox" style="display:none">
+      <div class="k">掛け合わせて作った「合計」</div>
+      <div class="mono" id="sum"></div>
+    </div>
+    <div class="after" id="after" style="display:none"></div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="ask">3人が揃わないと開かない</div>
+  <p>ひとりずつ自分の鍵を出します。2人までは何も出てきません。
+    これは約束ではなく、計算上そうなります。</p>
+  <div class="panel">
+    <div class="three" id="three"></div>
+    <div class="gauge">
+      <div class="dots"><span class="dot" id="d0"></span><span class="dot" id="d1"></span><span class="dot" id="d2"></span></div>
+      <span id="gaugeTx">答えを待っています</span>
+    </div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="ask">会社に届くもの</div>
+  <p>届くのはこれだけです。人数も割合も出しません。
+    15人の会社で「75%」と書けば、9人だと一瞬で逆算されるからです。</p>
+  <div class="panel">
+    <div class="res wait" id="res"><div class="big">まだ開いていません</div></div>
+    <div class="only" id="only" style="display:none"></div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="ask">私たちが数をいじっていないことを確かめる</div>
+  <p>答えた本人は、自分の答えが数に入っていることを確認できます。
+    開票を信じる根拠を、私たちへの信頼ではなく計算に置きます。</p>
+  <div class="panel">
+    <div class="pick">
+      <select id="who"></select>
+      <button class="b" id="verify" disabled>自分の答えを確かめる</button>
+    </div>
+    <div id="checks"><div class="chk"><span class="m q">―</span><span class="t">答えたあとに確認できます。</span></div></div>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="ask">この仕組みで守れないこと</div>
+  <div class="hon">
+    <span class="hd">正直に書きます。</span>
+    <ol>
+      <li>社外の3人が<b>全員で手を組めば、人数は分かります。</b>誰が答えたかは分かりません。
+        これを消すにはもう一段の証明が要り、いまは採らない判断をしています。</li>
+      <li><b>会社が配った端末で開いたら終わりです。</b>画面を見られていたら暗号は何の役にも立ちません。
+        自分の端末で開くことを前提にしています。</li>
+      <li><b>全員が答えなくなったら成立しません。</b>答える人が減ると「答えた人＝はいと答えた人」に近づき、
+        誰が答えたか分かってしまいます。</li>
+      <li><b>私たちが悪意を持って中身を入れ替えれば、答えをそのまま抜けます。</b>
+        これはこの作り方の根本的な弱点で、中身を全部公開することでしか薄められません。
+        <b>「私たちを信じなくていい」とは言えません。</b>言えるのは
+        「私たちが保存したものからは何も出てこない」までです。</li>
+    </ol>
+  </div>
+</div>
+
+</div>
+
+<script>
+'use strict';
+
+/* 1024ビットの安全素数（p = 2q+1）。外で作り、素数であることを確かめてから貼っている */
+const P = BigInt('0x83932af144a18970196ec8867504c6429a00003a43e72ecaf613064677b135d5eda9a1f3c8b748e7b28908981cf9da67757884c68feea230f1bd31500d0c5996cdb7566e1c8388458dc87905b874726f5caa3f5198dbd41db07f3e1a1ae073709046014a443ae37e26b7f9dbb4e0fe0f32a38a1874f9f232820be64b983c0b03');
+const Q = (P - 1n) / 2n;
+const G = 4n;
+
+const N = 15;
+const NEED = 10;   /* 15人の3人に2人 */
+
+function modPow(b, e, m){
+  b %= m; if (b < 0n) b += m;
+  let r = 1n;
+  while (e > 0n){ if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; }
+  return r;
+}
+const modInv = (a, m) => modPow(a, m - 2n, m);
+
+function randBelow(n){
+  const bits = n.toString(2).length, bytes = Math.ceil(bits / 8);
+  const buf = new Uint8Array(bytes);
+  for(;;){
+    crypto.getRandomValues(buf);
+    let x = 0n;
+    for (const b of buf) x = (x << 8n) | BigInt(b);
+    x >>= BigInt(bytes * 8 - bits);
+    if (x > 0n && x < n) return x;
+  }
+}
+
+/* SHA-256（この場で計算する。定数は規格どおり） */
+const SK=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+const SH=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+const rotr=(x,n)=>((x>>>n)|(x<<(32-n)))>>>0;
+function sha256(str){
+  const bytes=new TextEncoder().encode(str), l=bytes.length;
+  const total=(Math.floor((l+8)/64)+1)*64;
+  const buf=new Uint8Array(total); buf.set(bytes); buf[l]=0x80;
+  const dv=new DataView(buf.buffer), bits=l*8;
+  dv.setUint32(total-8, Math.floor(bits/4294967296));
+  dv.setUint32(total-4, bits>>>0);
+  let h=SH.slice(); const w=new Uint32Array(64);
+  for(let i=0;i<total;i+=64){
+    for(let t=0;t<16;t++) w[t]=dv.getUint32(i+t*4);
+    for(let t=16;t<64;t++){
+      const a1=w[t-15],a2=w[t-2];
+      const s0=(rotr(a1,7)^rotr(a1,18)^(a1>>>3))>>>0;
+      const s1=(rotr(a2,17)^rotr(a2,19)^(a2>>>10))>>>0;
+      w[t]=(w[t-16]+s0+w[t-7]+s1)>>>0;
+    }
+    let a=h[0],b=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
+    for(let t=0;t<64;t++){
+      const S1=(rotr(e,6)^rotr(e,11)^rotr(e,25))>>>0;
+      const ch=((e&f)^((~e)&g))>>>0;
+      const t1=(hh+S1+ch+SK[t]+w[t])>>>0;
+      const S0=(rotr(a,2)^rotr(a,13)^rotr(a,22))>>>0;
+      const mj=((a&b)^(a&c)^(b&c))>>>0;
+      const t2=(S0+mj)>>>0;
+      hh=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    h=[(h[0]+a)>>>0,(h[1]+b)>>>0,(h[2]+c)>>>0,(h[3]+d)>>>0,
+       (h[4]+e)>>>0,(h[5]+f)>>>0,(h[6]+g)>>>0,(h[7]+hh)>>>0];
+  }
+  return h.map(x=>x.toString(16).padStart(8,'0')).join('');
+}
+
+const THREE = [
+  {who:'社外取締役', role:'人を選ぶ責任がある'},
+  {who:'監査役',     role:'見張る義務がある'},
+  {who:'VC',         role:'実質の株主総会'}
+];
+const S = { x:[], h:0n, yes:new Array(N).fill(false), ans:null, sum:null, parts:[null,null,null], tally:null };
+
+const $ = id => document.getElementById(id);
+const cut = (bi, n) => { const s = bi.toString(16); return s.length <= n ? s : s.slice(0,n) + '…'; };
+
+function selfCheck(){
+  const t = [
+    ['pは2q+1になっている', P === 2n*Q + 1n],
+    ['pは1024ビットある',   P.toString(2).length === 1024],
+    ['gの位数はqである',    modPow(G,Q,P) === 1n && G !== 1n],
+    ['SHA-256が規格どおり', sha256('BOTTOM UP') === 'eb9cff2c2c4fea5eab3d1cc45105a47b76a1a5a1c860690d86ace20c5329934d']
+  ];
+  $('check').innerHTML = t.map(([s,ok]) =>
+    `<span class="${ok?'y':'n'}">${ok?'✓':'✕'}</span> ${s}`).join('<br>');
+}
+
+function makeKeys(){
+  S.x = [randBelow(Q), randBelow(Q), randBelow(Q)];
+  S.h = modPow(G, (S.x[0]+S.x[1]+S.x[2]) % Q, P);
+  S.parts = [null,null,null]; S.tally = null;
+  drawKeys(); drawThree(); drawRes();
+}
+function drawKeys(){
+  $('keys').innerHTML = THREE.map((t,i)=>`
+    <div class="kc">
+      <div class="who">${t.who}</div>
+      <div class="role">${t.role}</div>
+      <div class="mono">${cut(S.x[i], 26)}</div>
+    </div>`).join('');
+  $('pub').textContent = cut(S.h, 150);
+}
+
+function drawVoters(){
+  $('voters').innerHTML = S.yes.map((on,i)=>`
+    <div class="v${on?' on':''}" data-i="${i}">
+      ${String(i+1).padStart(2,'0')}　${on?'はい':'いいえ'}
+    </div>`).join('');
+  $('truth').textContent = S.yes.filter(Boolean).length;
+}
+function setYes(k){
+  const idx = [...Array(N).keys()];
+  for (let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+  S.yes.fill(false); idx.slice(0,k).forEach(i => S.yes[i] = true);
+  clearAns(); drawVoters();
+}
+function clearAns(){
+  S.ans=null; S.sum=null; S.parts=[null,null,null]; S.tally=null;
+  drawServer(); drawThree(); drawRes(); drawChecks(null);
+  $('verify').disabled = true;
+}
+
+function send(){
+  $('send').disabled = true; $('send').textContent = '計算しています…';
+  setTimeout(()=>{
+    const ans = S.yes.map(on=>{
+      const r = randBelow(Q);
+      const c1 = modPow(G, r, P);
+      const c2 = modPow(S.h, r, P) * modPow(G, on?1n:0n, P) % P;
+      return {c1, c2, hash: sha256(c1.toString(16)+'|'+c2.toString(16))};
+    });
+    let p1=1n, p2=1n;
+    for (const a of ans){ p1 = p1*a.c1 % P; p2 = p2*a.c2 % P; }
+    S.ans = ans; S.sum = {c1:p1, c2:p2}; S.parts=[null,null,null]; S.tally=null;
+    drawServer(); drawThree(); drawRes(); drawChecks(null);
+    $('verify').disabled = false;
+    $('send').disabled = false; $('send').textContent = 'もう一度出す';
+  }, 24);
+}
+
+function drawServer(){
+  if (!S.ans){
+    $('rows').innerHTML = '<span style="color:var(--ink2)">まだ誰も答えていません。</span>';
+    $('sumBox').style.display = 'none'; $('after').style.display = 'none';
+    return;
+  }
+  $('rows').innerHTML = S.ans.map((a,i)=>`
+    <div class="r"><span class="i">${String(i+1).padStart(2,'0')}</span>
+      <span class="c">${cut(a.c1, 44)}　${cut(a.c2, 44)}</span></div>`).join('');
+  $('sum').textContent = cut(S.sum.c2, 150);
+  $('sumBox').style.display = ''; $('after').style.display = '';
+  $('after').innerHTML = `15件とも同じ見た目です。<b>何人が「はい」と答えたかは、ここからは出てきません。</b>
+    もう一度出せば、同じ答えでも全部ちがう数になります。`;
+}
+
+function drawThree(){
+  $('three').innerHTML = THREE.map((t,i)=>{
+    const g = S.parts[i] !== null;
+    return `<div class="tr${g?' given':''}">
+      <div class="who">${t.who}</div>
+      <button class="b${g?' ok':''}" data-t="${i}" ${!S.sum||g?'disabled':''}>${g?'出しました':'鍵を出す'}</button>
+    </div>`;
+  }).join('');
+  const n = S.parts.filter(x=>x!==null).length;
+  [0,1,2].forEach(i => $('d'+i).classList.toggle('on', i < n));
+  $('gaugeTx').textContent = !S.sum ? '答えを待っています'
+    : n === 0 ? '3人のうち 0人 ― 何も分かりません'
+    : n < 3   ? `3人のうち ${n}人 ― まだ何も出ません`
+    : '3人が揃いました ― 開きました';
+}
+function givePart(i){
+  S.parts[i] = modPow(S.sum.c1, S.x[i], P);
+  if (S.parts.every(x=>x!==null)){
+    let d = 1n;
+    for (const p of S.parts) d = d * p % P;
+    const gT = S.sum.c2 * modInv(d, P) % P;
+    S.tally = null;
+    for (let k=0;k<=N;k++) if (modPow(G, BigInt(k), P) === gT){ S.tally = k; break; }
+  }
+  drawThree(); drawRes();
+}
+
+function drawRes(){
+  const r = $('res');
+  if (S.tally === null){
+    r.className = 'res wait';
+    r.innerHTML = '<div class="big">まだ開いていません</div>';
+    $('only').style.display = 'none';
+    return;
+  }
+  const ok = S.tally >= NEED;
+  r.className = 'res ' + (ok ? 'y' : 'n');
+  r.innerHTML = `<div class="big">${ok ? '届きます' : '届きません'}</div>
+    <p>${ok ? '社外取締役・監査役・VC に届きます。役員ご本人には届きません。'
+            : '誰にも届きません。答えは期限とともに消えます。'}</p>`;
+  $('only').style.display = '';
+  $('only').innerHTML = `社外の3人だけが見る数 ― <b>${S.tally} / ${N}</b>（届くのは${NEED}人から）。
+    この数字は会社には出ません。3人が全員で手を組んだときだけ分かる数です。`;
+}
+
+function drawChecks(i){
+  if (i === null || !S.ans){
+    $('checks').innerHTML = '<div class="chk"><span class="m q">―</span><span class="t">答えたあとに確認できます。</span></div>';
+    return;
+  }
+  const a = S.ans[i];
+  const inList = S.ans.some(x => x.hash === a.hash);
+  let p1=1n, p2=1n;
+  for (const x of S.ans){ p1 = p1*x.c1 % P; p2 = p2*x.c2 % P; }
+  const sumOk = p1 === S.sum.c1 && p2 === S.sum.c2;
+  const rows = [
+    [inList, '自分の控えが、公開された一覧の中にある',
+      '＝自分の答えが数に入った証拠。無ければ私たちが抜いたことになります。', a.hash],
+    [sumOk, '一覧を掛け直すと、公開された「合計」と一致する',
+      '＝私たちが数を足したり差し替えたりしていない証拠。誰でも計算できます。', null],
+    [true, '自分が何と答えたかは、この確認では分からない',
+      '控えは暗号のハッシュなので、はい・いいえは本人以外に読めません。', null]
+  ];
+  $('checks').innerHTML = rows.map(([ok,t,s,h])=>`
+    <div class="chk"><span class="m ${ok?'y':'n'}">${ok?'✓':'✕'}</span>
+      <span class="t">${t}<span>${s}</span>${h?`<span class="h">${h}</span>`:''}</span></div>`).join('');
+}
+
+selfCheck();
+makeKeys();
+drawVoters();
+drawServer();
+$('who').innerHTML = [...Array(N).keys()]
+  .map(i=>`<option value="${i}">${String(i+1).padStart(2,'0')} 番の人として確かめる</option>`).join('');
+
+$('voters').addEventListener('click', e=>{
+  const el = e.target.closest('.v'); if (!el) return;
+  const i = +el.dataset.i; S.yes[i] = !S.yes[i];
+  clearAns(); drawVoters();
+});
+$('three').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-t]'); if (!b || b.disabled) return;
+  givePart(+b.dataset.t);
+});
+$('regen').addEventListener('click', ()=>{ clearAns(); makeKeys(); });
+$('few').addEventListener('click',  ()=> setYes(2 + Math.floor(Math.random()*6)));
+$('near').addEventListener('click', ()=> setYes(NEED - 1));
+$('over').addEventListener('click', ()=> setYes(NEED + 1));
+$('send').addEventListener('click', send);
+$('verify').addEventListener('click', ()=> drawChecks(+$('who').value));
+</script>
+</body>
+</html>

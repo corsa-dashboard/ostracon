@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOTTOM UP</title>
+<style>
+/* 決めごとは app.html と同じ ― 大きさ2つ / 太さ2つ / 書体1つ / 文字色2つ / 角丸12px */
+:root{
+  --paper:#f6f3ee; --card:#ffffff; --soft:#f2eee7;
+  --ink:#1f1c18; --ink2:#716b62; --line:#e4ded4;
+  --deep:#33425c; --deepT:#eceff5;
+  --big:21px; --txt:15px; --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+h1,h2,h3,h4{font-size:inherit;font-weight:inherit}  /* ブラウザ既定の大きさを入れさせない */
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN",
+    "Yu Gothic Medium","Noto Sans JP",sans-serif;
+  font-size:var(--txt);font-weight:400;line-height:1.9;-webkit-font-smoothing:antialiased;
+  padding:84px 28px 110px;
+}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-weight:600;letter-spacing:.34em;margin-bottom:32px}
+.ask{font-size:var(--big);font-weight:600;line-height:1.6;margin-bottom:16px}
+p{color:var(--ink2);margin-bottom:16px}
+p b{color:var(--ink);font-weight:600}
+p:last-child{margin-bottom:0}
+
+.cards{display:flex;flex-direction:column;gap:8px;margin:40px 0}
+a.c{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:20px 22px;text-decoration:none;color:inherit;transition:border-color .15s}
+a.c:hover{border-color:#cdc5b8}
+a.c .who{display:inline-block;color:var(--deep);background:var(--deepT);
+  border-radius:999px;padding:1px 12px;margin-bottom:8px}
+a.c .t{font-weight:600}
+a.c .d{color:var(--ink2)}
+
+.sec{border-top:1px solid var(--line);padding-top:32px;margin-top:40px}
+.sec h2{color:var(--ink2);margin-bottom:16px}
+table{width:100%;border-collapse:collapse}
+td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.8}
+tr:last-child td{border-bottom:0}
+td.a{color:var(--ink2);width:46%;padding-right:20px;text-decoration:line-through}
+td.b{font-weight:600}
+.note{background:var(--soft);border-radius:var(--r);padding:20px 22px;color:var(--ink2);margin-top:24px}
+.note b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>BOTTOM UP</h1>
+
+  <div class="ask">現場が、経営陣を動かせるようにする。</div>
+  <p>10〜100人の会社のための仕組みです。主に15〜50人を想定しています。</p>
+  <p>社員がやることは、月に1回、ひとつ答えるだけ。
+    <b>誰が何を答えたかは、会社にも、私たちにも分かりません。</b>
+    同じことを思っている人が3人に2人を超えたときだけ、社外の3人に届きます。</p>
+
+  <div class="cards">
+    <a class="c" href="app.html">
+      <div class="who">社員が見る画面</div>
+      <div class="t">触ってみる</div>
+      <div class="d">月1回の確認、声の上げ方、法律に反することを見たときの流れ。
+        全部クリックで動きます。通信しません。</div>
+    </a>
+    <a class="c" href="crypto.html">
+      <div class="who">社外の3人と、投資家が見るもの</div>
+      <div class="t">「私たちにも分かりません」が本当か確かめる</div>
+      <div class="d">本物の暗号が動いています。数を誰も見られないまま数えられることを、
+        その場で試せます。</div>
+    </a>
+  </div>
+
+  <div class="sec">
+    <h2>やめた言葉</h2>
+    <table>
+      <tr><td class="a">不信任案</td><td class="b">「この人には任せられない」という声</td></tr>
+      <tr><td class="a">署名する</td><td class="b">私も同じです</td></tr>
+      <tr><td class="a">発議する</td><td class="b">気になる人がいます</td></tr>
+      <tr><td class="a">署名ウィンドウ</td><td class="b">今月の確認</td></tr>
+      <tr><td class="a">成立要件 役員を除く2/3</td><td class="b">3人に2人が同じことを思っていたら</td></tr>
+      <tr><td class="a">成立／未成立</td><td class="b">届きました／届きませんでした</td></tr>
+      <tr><td class="a">封に入れました</td><td class="b">預かりました</td></tr>
+      <tr><td class="a">公益通報者保護法 2号通報</td><td class="b">労働基準監督署に持っていく</td></tr>
+      <tr><td class="a">匿名性が保たれます</td><td class="b">誰が押したかは、会社にも、私たちにも分かりません</td></tr>
+    </table>
+    <div class="note">
+      一番大きいのは<b>「署名する」をやめたこと。</b>
+      署名は決意が要ります。報復を恐れている人に決意を求めるのは、設計として間違っています。
+      <b>「私も同じです」は決意ではなく、事実の表明です。</b>だから押せる。
+      そして15人中10人がそう答えたという事実は、署名より重い。
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>見た目の決めごと</h2>
+    <p>文字の大きさは<b>2つだけ</b>（見出しと、それ以外）。太さは2つ、書体は1つ、文字色は2色。
+      弱く見せたいところは、小さくするのではなく<b>色だけを薄くします。</b>
+      種類が増えるほど画面は散らかって、読む気が失せるからです。</p>
+  </div>
+
+  <div class="sec">
+    <h2>まだ無いもの</h2>
+    <p>社員が誰かを隠したまま「1人1票」を保証する部分、社外の3人への鍵の渡し方、
+      本人確認のメール、そしてサーバー。いまは画面と暗号だけです。</p>
+  </div>
+
+</div>
+</body>
+</html>

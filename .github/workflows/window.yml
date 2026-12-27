@@ -1,0 +1,36 @@
+#  毎月1日に、次の月の窓を開ける。
+#
+#  この仕組みは「全員が毎月必ず答える」ことで成り立っています。
+#  窓が不定期に開くと、開いたこと自体が「何かあった」の合図になってしまう。
+#  だから、何も起きていない月も必ず開きます。
+
+name: 今月の窓を開ける
+
+on:
+  schedule:
+    - cron: '0 15 1 * *'      # 毎月1日 00:00 JST (= 前日15:00 UTC)
+  workflow_dispatch:           # 手で開けることもできる
+
+permissions:
+  contents: write
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 窓を作る
+        run: python3 .github/scripts/open_window.py
+
+      - name: 変更があればコミットする
+        run: |
+          if [ -z "$(git status --porcelain ledger)" ]; then
+            echo "開ける窓はありませんでした。"
+            exit 0
+          fi
+          git config user.name  "bottom-up"
+          git config user.email "bottom-up@users.noreply.github.com"
+          git add ledger
+          git commit -m "今月の確認をひらきました（$(TZ=Asia/Tokyo date +%Y-%m)）"
+          git push
