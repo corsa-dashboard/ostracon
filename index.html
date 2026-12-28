@@ -24,6 +24,16 @@ body{
 .wrap{max-width:640px;margin:0 auto}
 h1{font-weight:600;letter-spacing:.34em;margin-bottom:32px}
 .ask{font-size:var(--big);font-weight:600;line-height:1.6;margin-bottom:16px}
+
+/* 冒頭 */
+.open{max-width:30em;padding-bottom:16px}
+.open .b{font-size:var(--big);font-weight:600;line-height:1.85}
+.open .t{color:var(--ink2);line-height:1.95}
+.open .gap{height:30px}
+.open .rule{width:40px;height:1px;background:var(--line);margin:40px 0}
+.open .sig{margin-top:52px;font-weight:600;letter-spacing:.34em}
+.open .sig span{display:block;font-weight:400;letter-spacing:0;color:var(--ink2)}
+.after{border-top:1px solid var(--line);margin-top:64px;padding-top:40px}
 p{color:var(--ink2);margin-bottom:16px}
 p b{color:var(--ink);font-weight:600}
 p:last-child{margin-bottom:0}
@@ -51,23 +61,80 @@ td.b{font-weight:600}
 <body>
 <div class="wrap">
 
-  <h1>BOTTOM UP</h1>
+  <div class="open">
+    <div class="b">ひとりなら、ただの不満だ。</div>
+    <div class="gap"></div>
+    <div class="t">
+      おかしいと思った。<br>
+      でも、思ったのは自分だけかもしれない。<br>
+      そう思った瞬間に、人は黙る。
+    </div>
+    <div class="gap"></div>
+    <div class="t">
+      黙った人が、十人いる。<br>
+      十人とも、自分ひとりだと思っている。
+    </div>
+    <div class="gap"></div>
+    <div class="b">これが、この国の会社だ。</div>
 
-  <div class="ask">現場が、経営陣を動かせるようにする。</div>
+    <div class="rule"></div>
+
+    <div class="t">
+      一番下にいる人が、一番よく見ている。<br>
+      毎日その判断を見て、誰が辞めたかを知っている。
+    </div>
+    <div class="gap"></div>
+    <div class="b">見ている人に、権限がない。<br>権限がある人は、見ていない。</div>
+    <div class="gap"></div>
+    <div class="t">この二つが、何十年もつながっていない。</div>
+
+    <div class="rule"></div>
+
+    <div class="t">つなぐ。やることは、それだけだ。</div>
+    <div class="gap"></div>
+    <div class="t">人をどかすための道具か、と聞かれたら。</div>
+    <div class="b">そうだ、と答える。</div>
+    <div class="gap"></div>
+    <div class="t">
+      ごまかさない。<br>
+      任せられない人に、任せたままにしないための道具だ。<br>
+      それは後ろ暗いことではない。<br>
+      誰かが先にやっておくべきだったことだ。
+    </div>
+    <div class="gap"></div>
+    <div class="t">
+      ただし、どかすのはこの道具ではない。<br>
+      十人が同じことを思っていた、という事実だ。
+    </div>
+
+    <div class="rule"></div>
+
+    <div class="t">ひとりの不満は、不満のままだ。</div>
+    <div class="b">十人の不満は、事実だ。</div>
+    <div class="gap"></div>
+    <div class="b">事実を、隠してはいけない。</div>
+
+    <div class="sig">BOTTOM UP<span>下から、上へ。</span></div>
+  </div>
+
+  <div class="after">
+  <div class="ask">やっていること</div>
   <p>10〜100人の会社のための仕組みです。主に15〜50人を想定しています。</p>
-  <p>社員がやることは、月に1回、ひとつ答えるだけ。
-    <b>誰が何を答えたかは、会社にも、私たちにも分かりません。</b>
-    同じことを思っている人が3人に2人を超えたときだけ、社外の3人に届きます。</p>
+  <p>社員がやることは、月に1回、<b>任せられないと思う人を選ぶだけ。</b>
+    役職を回して選び、その人の本名を書きます。
+    <b>出した人が誰かは、会社にも、私たちにも分かりません。</b>
+    同じことを思っている人が3人に2人を超えたときだけ、社外にひとりだけいる受け取り手に届きます。</p>
+  </div>
 
   <div class="cards">
     <a class="c" href="app.html">
       <div class="who">社員が見る画面</div>
       <div class="t">触ってみる</div>
-      <div class="d">月1回の確認、声の上げ方、法律に反することを見たときの流れ。
-        全部クリックで動きます。通信しません。</div>
+      <div class="d">役職を回して選び、本名を書いて出す。集計がどうなるか、
+        法律に反することを見たときの流れ。全部クリックで動きます。通信しません。</div>
     </a>
     <a class="c" href="crypto.html">
-      <div class="who">社外の3人と、投資家が見るもの</div>
+      <div class="who">社外の受け取り手と、投資家が見るもの</div>
       <div class="t">「私たちにも分かりません」が本当か確かめる</div>
       <div class="d">本物の暗号が動いています。数を誰も見られないまま数えられることを、
         その場で試せます。</div>
@@ -104,7 +171,7 @@ td.b{font-weight:600}
 
   <div class="sec">
     <h2>まだ無いもの</h2>
-    <p>社員が誰かを隠したまま「1人1票」を保証する部分、社外の3人への鍵の渡し方、
+    <p>社員が誰かを隠したまま「1人1票」を保証する部分、社外の受け取り手への鍵の渡し方、
       本人確認のメール、そしてサーバー。いまは画面と暗号だけです。</p>
   </div>
 
