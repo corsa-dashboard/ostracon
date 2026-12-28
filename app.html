@@ -5,318 +5,465 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BOTTOM UP ― 触れるプロトタイプ</title>
 <style>
-/*
-  決めごと ― これ以外は作らない
-    書体   1つ（システムの日本語書体）
-    大きさ 2つ   21px 見出し / 15px それ以外
-    太さ   2つ   600 / 400
-    文字色 2つ   --ink / --ink2    ＋ 役割色3つ（紺・緑・煉瓦）
-    角丸   1つ   12px   ＋ 端末40px・丸いもの999px・チェック印6px
-    間隔   16px を基準にする
-
-  この画面に名前は一つも出てこない。出てくるのは役職だけ。
-*/
+/* 決めごと ―
+   書体 1つ／大きさ 2つ 21px・15px／太さ 2つ 600・400／
+   文字色 2つ --ink・--ink2 ＋役割色3つ／角丸 1つ 12px ＋端末40px・丸999px
+   出す人の名前は一つも出てこない。出てくるのは、相手の役職と本名だけ。 */
 :root{
-  --paper:#f6f3ee;
-  --card:#ffffff;
-  --soft:#f2eee7;
-  --ink:#1f1c18;
-  --ink2:#716b62;
-  --line:#e4ded4;
-  --deep:#33425c;   --deepT:#eceff5;
-  --leaf:#3f6b4d;   --leafT:#e9f0ea;
-  --brick:#8a4a3c;  --brickT:#f7ece8;
-
-  --big:21px;
-  --txt:15px;
-  --r:12px;
+  --paper:#f6f3ee; --card:#ffffff; --soft:#f2eee7;
+  --ink:#1f1c18; --ink2:#716b62; --line:#e4ded4;
+  --deep:#33425c; --deepT:#eceff5;
+  --leaf:#3f6b4d; --leafT:#e9f0ea;
+  --brick:#8a4a3c; --brickT:#f7ece8;
+  --big:21px; --txt:15px; --r:12px; --row:44px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,h4{font-size:inherit;font-weight:inherit}  /* ブラウザ既定の大きさを入れさせない */
-html{-webkit-text-size-adjust:100%}
 body{
   background:var(--paper);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN",
     "Yu Gothic Medium","Noto Sans JP",sans-serif;
   font-size:var(--txt);font-weight:400;line-height:1.9;-webkit-font-smoothing:antialiased;
-  display:flex;justify-content:center;align-items:flex-start;gap:60px;
-  padding:60px 36px 90px;min-height:100vh;
 }
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
 
-/* ───── 左の説明 ───── */
-.rail{width:320px;flex:none;padding-top:8px}
-.rail h1{font-weight:600;letter-spacing:.34em;margin-bottom:16px}
-.rail p{color:var(--ink2);margin-bottom:32px}
-.rail p b{color:var(--ink);font-weight:600}
-.rail .hd{color:var(--ink2);margin-bottom:12px;padding-top:24px;border-top:1px solid var(--line)}
-.rail .demo{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
-.rail .demo button{
-  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-  padding:14px 16px;font:inherit;color:var(--ink2);
-  text-align:left;cursor:pointer;transition:border-color .15s,color .15s}
-.rail .demo button:hover{border-color:#cdc5b8;color:var(--ink)}
-.rail .foot{color:var(--ink2)}
+/* ── 冒頭 ───────────────────────────── */
+.open{padding:96px 0 88px}
+.open .c{max-width:30em}
+.open .b{font-size:var(--big);font-weight:600;line-height:1.85}
+.open .t{color:var(--ink2);line-height:1.95}
+.open .gap{height:30px}
+.open .rule{width:40px;height:1px;background:var(--line);margin:40px 0}
+.open .sig{margin-top:52px;font-weight:600;letter-spacing:.34em}
+.open .sig span{display:block;font-weight:400;letter-spacing:0;color:var(--ink2)}
 
-/* ───── 端末 ───── */
-.phone{
-  width:372px;height:748px;flex:none;background:var(--card);
-  border:1px solid var(--line);border-radius:40px;
-  box-shadow:0 1px 2px rgba(40,32,20,.04),0 18px 48px -18px rgba(40,32,20,.18);
-  display:flex;flex-direction:column;overflow:hidden;position:relative}
-.nav{height:60px;flex:none;display:flex;align-items:center;padding:0 18px}
-.back{background:none;border:0;font:inherit;color:var(--ink2);
-  cursor:pointer;padding:8px;border-radius:var(--r)}
-.back:hover{color:var(--ink)}
-.view{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;
-  padding:4px 26px 32px}
-.view::-webkit-scrollbar{width:0}
+/* ── 道具 ───────────────────────────── */
+.tool{padding:0 0 72px;border-top:1px solid var(--line)}
+.hd{padding:44px 0 28px}
+.hd .t{font-weight:600}
+.hd .s{color:var(--ink2)}
+.stage{display:flex;gap:36px;align-items:flex-start;flex-wrap:wrap}
 
-/* 押すところは、役職がいくつ並んでも必ず画面の中にある。
-   下に隠れたボタンは、無いのと同じ。 */
-.act{position:sticky;bottom:0;margin-top:auto;padding:12px 0 4px;background:var(--card)}
-.act .sub{display:block;width:100%;background:none;border:0;font:inherit;color:var(--ink2);
-  cursor:pointer;padding:14px 0 6px;text-align:center}
-.act .sub:hover{color:var(--ink)}
-/* 固定するのは home と check だけ ― 毎月押す2画面。
-   それ以外は内容の最後に置く。選択肢や注意書きに被るほうが害が大きい。 */
-.act.end{position:static;margin-top:20px}
-.act.end::before{display:none}
-.act::before{content:"";position:absolute;left:0;right:0;top:-24px;height:24px;
-  background:linear-gradient(to bottom,rgba(255,255,255,0),var(--card));pointer-events:none}
+/* 端末 */
+.phone{width:372px;height:716px;flex:none;background:var(--card);border-radius:40px;
+  box-shadow:0 1px 2px rgba(31,28,24,.05),0 18px 44px rgba(31,28,24,.10);
+  display:flex;flex-direction:column;overflow:hidden}
+.nav{height:48px;flex:none;display:flex;align-items:center;padding:0 10px}
+.view{flex:1;overflow-y:auto;padding:0 24px 24px;display:flex;flex-direction:column}
+.back{background:none;border:0;font:inherit;color:var(--ink2);cursor:pointer;
+  padding:10px 14px;border-radius:var(--r)}
+.back:hover{color:var(--ink)} .back:active{background:var(--soft)}
 
-/* ───── 文字 ───── */
-.ask{font-size:var(--big);font-weight:600;line-height:1.6;margin-bottom:12px}
+/* 文 */
+.ask{font-size:var(--big);font-weight:600;line-height:1.6;margin-bottom:10px}
 .say{color:var(--ink2);margin-bottom:16px}
 .say b{color:var(--ink);font-weight:600}
-.say:last-child{margin-bottom:0}
-.lead{margin-bottom:12px}
+.say.lead{margin-bottom:20px}
 
-/* ───── かたまり ───── */
-.block{background:var(--soft);border-radius:var(--r);padding:16px;margin-bottom:16px}
-.block .k{color:var(--ink2);margin-bottom:4px}
-.block .v{font-weight:600}
-.block .v span{display:block;font-weight:400;color:var(--ink2)}
-.list{margin:0;padding:0;list-style:none}
-.list li{padding-left:18px;position:relative}
-.list li::before{content:"";position:absolute;left:3px;top:13px;width:5px;height:5px;
-  border-radius:999px;background:var(--ink2)}
-
-.hon{background:var(--brickT);border-radius:var(--r);padding:16px;margin-bottom:16px;color:var(--ink2)}
-.hon b{color:var(--brick);font-weight:600}
-.hon .hd{display:block;color:var(--brick);font-weight:600;margin-bottom:4px}
-.tip{background:var(--deepT);border-radius:var(--r);padding:16px;margin-bottom:16px;color:var(--ink2)}
-.tip b{color:var(--deep);font-weight:600}
-
-/* ───── 選ぶ ───── */
-.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
-.opt{display:flex;gap:14px;align-items:flex-start;background:var(--card);
-  border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;cursor:pointer;
-  transition:border-color .15s,background .15s}
-.opt:hover{border-color:#cdc5b8}
-.opt.on{border-color:var(--deep);background:var(--deepT)}
-.mk{width:20px;height:20px;flex:none;border:1.5px solid #cdc5b8;border-radius:6px;margin-top:4px;
-  display:flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s}
-.mk.rd{border-radius:999px}
-.opt.on .mk{border-color:var(--deep);background:var(--deep)}
-.opt.on .mk::after{content:"";width:9px;height:5px;
-  border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);margin-top:-3px}
-.opt.on .mk.rd::after{width:7px;height:7px;border:0;border-radius:999px;background:#fff;
-  transform:none;margin:0}
-.opt .tx span{display:block;color:var(--ink2)}
-
-/* ───── カタログ ───── */
-.grp{color:var(--ink2);margin:20px 0 8px}
-.grp:first-of-type{margin-top:0}
-.cat{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
-.pick{background:var(--card);border:1px solid var(--line);border-radius:999px;
-  padding:9px 14px;font:inherit;color:var(--ink2);cursor:pointer;
-  transition:border-color .15s,background .15s,color .15s}
-.pick:hover{border-color:#cdc5b8;color:var(--ink)}
-.pick.on{border-color:var(--deep);background:var(--deep);color:#fff}
-.none{color:var(--ink2);padding:8px 0 4px}
-
-/* ───── 登録済みの役職 ───── */
-.mine{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
-.row{display:flex;align-items:center;gap:12px;background:var(--soft);
-  border-radius:var(--r);padding:12px 14px}
-.row .nm{flex:1;font-weight:600}
-/* 役職を消すボタン。小さいと誤爆する。見た目は変えずに触れる面積だけ広げる。 */
-.row .del{background:none;border:0;font:inherit;color:var(--ink2);cursor:pointer;
-  padding:10px 12px;margin:-10px -10px -10px 0;border-radius:var(--r)}
-.row .del:hover{color:var(--brick)}
-
-/* ───── 書く ───── */
-.fld{margin-bottom:16px}
-.fld label{display:block;color:var(--ink2);margin-bottom:6px}
-.inp{width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-  padding:13px 15px;font:inherit;color:var(--ink);line-height:1.9;
-  resize:none;transition:border-color .15s}
-.inp:focus{outline:0;border-color:var(--deep)}
-.inp::placeholder{color:#b8b0a4}
-.inp.ta{min-height:124px}
-.add{display:flex;gap:8px;margin-bottom:16px}
-.add .inp{flex:1}
-.add button{flex:none;width:92px;background:var(--card);border:1px solid var(--line);
-  border-radius:var(--r);font:inherit;color:var(--ink);cursor:pointer;
-  transition:border-color .15s,opacity .15s}
-.add button:hover:not(:disabled){border-color:#cdc5b8}
-.add button:disabled{opacity:.34;cursor:default}
-.chips{display:flex;gap:8px}
-.chip{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-  padding:13px 4px;font:inherit;color:var(--ink2);cursor:pointer;
-  text-align:center;transition:border-color .15s,background .15s,color .15s}
-.chip:hover{border-color:#cdc5b8}
-.chip.on{border-color:var(--deep);background:var(--deep);color:#fff}
-
-/* ───── 押す ───── */
-.btn{display:block;width:100%;height:54px;border-radius:var(--r);font:inherit;
-  cursor:pointer;border:1px solid transparent;margin-bottom:8px;
-  transition:background .15s,border-color .15s,opacity .15s}
-.btn:last-child{margin-bottom:0}
-.btn.p{background:var(--deep);color:#fff}
-.btn.p:hover:not(:disabled){background:#3d4e6b}
-.btn.s{background:var(--card);border-color:var(--line);color:var(--ink)}
-.btn.s:hover:not(:disabled){border-color:#cdc5b8}
-.btn.t{background:none;color:var(--ink2)}
-.btn.t:hover{color:var(--ink)}
+/* 押すところ */
+.act{position:sticky;bottom:0;margin-top:auto;padding:12px 0 4px;background:var(--card)}
+.act::before{content:"";position:absolute;left:0;right:0;top:-24px;height:24px;
+  background:linear-gradient(to bottom,rgba(255,255,255,0),var(--card));pointer-events:none}
+.act.end{position:static;margin-top:20px}
+.act.end::before{display:none}
+.btn{display:block;width:100%;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);font:inherit;border-radius:var(--r);padding:15px;cursor:pointer;
+  transition:background .12s,border-color .12s,transform .06s}
+.btn:hover:not(:disabled){border-color:#cdc5b8}
+.btn:active:not(:disabled){transform:scale(.985);background:var(--soft)}
+.btn.p{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:600}
+.btn.p:hover:not(:disabled){background:#3d4e6b;border-color:#3d4e6b}
+.btn.p:active:not(:disabled){background:#2b3850}
 .btn:disabled{opacity:.34;cursor:default}
+.btn+.btn{margin-top:8px}
+.act .sub{display:block;width:100%;background:none;border:0;font:inherit;color:var(--ink2);
+  cursor:pointer;padding:14px 0 6px;text-align:center;border-radius:var(--r)}
+.act .sub:hover{color:var(--ink)} .act .sub:active{background:var(--soft)}
 
-/* ───── 預かりました ───── */
-.done{text-align:center;padding:44px 0 8px}
-.seal{width:60px;height:60px;border-radius:999px;background:var(--leafT);margin:0 auto 24px;
-  display:flex;align-items:center;justify-content:center}
-.seal svg{width:24px;height:24px;stroke:var(--leaf);stroke-width:2.2;fill:none;
-  stroke-linecap:round;stroke-linejoin:round}
+/* ぐるぐる */
+.drum{display:flex;gap:10px;margin:4px 0 14px;perspective:760px}
+.col{position:relative;height:calc(var(--row)*5);overflow:hidden;flex:1}
+.col.g{flex:0 0 108px}
+.reel{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;position:relative;z-index:1;
+  scrollbar-width:none;-ms-overflow-style:none}
+.reel::-webkit-scrollbar{display:none}
+.pad{height:calc(var(--row)*2)}
+.w{height:var(--row);line-height:var(--row);scroll-snap-align:center;text-align:center;
+  cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;
+  transform-origin:center center;will-change:transform,opacity}
+.w.on{font-weight:600}
+.band{position:absolute;left:0;right:0;top:calc(var(--row)*2);height:var(--row);z-index:0;
+  background:var(--deepT);border-radius:var(--r);pointer-events:none}
+.col.g .band{background:var(--soft)}
+.hint{color:var(--ink2);text-align:center;margin-bottom:16px}
+.hint b{color:var(--ink);font-weight:600}
 
-/* ───── 外に届くもの ───── */
-.mail{margin:-4px -26px -32px;background:var(--soft);padding:26px;min-height:calc(100% + 36px)}
-.mail .subj{font-size:var(--big);font-weight:600;line-height:1.6;margin:4px 0 20px;
-  padding-bottom:20px;border-bottom:1px solid var(--line)}
-.mail .q{background:var(--card);border-radius:var(--r);padding:16px;margin:16px 0;font-weight:600}
-.mail .to{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
-.mail .to .k{color:var(--ink2);margin-bottom:4px}
-.mail .to .r.x{color:var(--ink2)}
+/* 選んだもの */
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:13px 14px;font:inherit;color:var(--ink);cursor:pointer;margin-bottom:8px;
+  transition:border-color .12s,background .12s,transform .06s}
+.opt:hover{border-color:#cdc5b8}
+.opt:active{transform:scale(.99);background:var(--soft)}
+.opt.on{border-color:var(--deep);background:var(--deepT)}
+.opt .who{flex:1;min-width:0}
+.opt .who span{display:block;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.del{background:none;border:0;font:inherit;color:var(--ink2);cursor:pointer;flex:none;
+  padding:10px 12px;margin:-10px -10px -10px 0;border-radius:var(--r)}
+.del:hover{color:var(--brick)} .del:active{background:var(--soft)}
+.none{color:var(--ink2);padding:14px 0 18px}
 
-/* ───── 文面 ───── */
-.draft{background:var(--soft);border-radius:var(--r);padding:16px;margin-bottom:16px;
-  white-space:pre-wrap}
+/* 入れる */
+input[type=text],textarea{width:100%;background:var(--card);border:1px solid var(--line);
+  color:var(--ink);border-radius:var(--r);padding:14px;font:inherit;margin-bottom:10px}
+textarea{line-height:1.8;resize:none}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--deep)}
+.cap{color:var(--ink2);margin-bottom:16px}
 
-/* ───── 知らせ ───── */
-.toast{position:absolute;left:50%;top:70px;transform:translateX(-50%) translateY(-10px);
-  background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;
-  box-shadow:0 6px 20px -6px rgba(31,28,24,.4);
-  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap}
-.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 確かめる */
+.card{background:var(--soft);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.card .l{color:var(--ink2)}
+.card .v{margin-bottom:12px}
+.card .v:last-child{margin-bottom:0}
+.card .v b{font-weight:600}
 
-@media (max-width:1100px){
-  body{flex-direction:column;align-items:center;gap:40px;padding:40px 20px 70px}
-  .rail{width:372px}
+/* 済んだ */
+.fin{text-align:center;padding:52px 0 8px}
+.fin .m{font-size:var(--big);font-weight:600;margin-bottom:10px}
+.fin p{color:var(--ink2)}
+
+/* 集計 */
+.gauge{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin:4px 0 10px}
+.gauge i{display:block;height:100%;background:var(--deep);border-radius:999px;
+  transition:width .3s}
+.gauge i.y{background:var(--leaf)}
+.num{display:flex;gap:8px;margin-bottom:18px}
+.num button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--ink2);
+  font:inherit;border-radius:var(--r);padding:12px 0;cursor:pointer;
+  transition:border-color .12s,color .12s,transform .06s}
+.num button:hover{border-color:#cdc5b8;color:var(--ink)}
+.num button:active{transform:scale(.97);background:var(--soft)}
+.num button.on{border-color:var(--deep);color:var(--deep);background:var(--deepT);font-weight:600}
+.res{border-top:1px solid var(--line);padding-top:14px}
+.res .r{display:flex;gap:12px;align-items:baseline;padding:8px 0}
+.res .r .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res .r .j{flex:none;font-weight:600}
+.res .r .j.y{color:var(--leaf)} .res .r .j.n{color:var(--ink2)}
+
+/* 届くもの */
+.mail{background:var(--soft);border-radius:var(--r);padding:18px;margin-bottom:16px}
+.mail .to{color:var(--ink2);padding-bottom:10px;margin-bottom:12px;
+  border-bottom:1px solid var(--line)}
+.mail .ln{margin-bottom:8px}
+.mail .ln:last-child{margin-bottom:0}
+.mail .ln b{font-weight:600}
+
+/* 右の説明 */
+.side{flex:1;min-width:280px;max-width:400px;padding-top:4px}
+.side .ask{margin-bottom:14px}
+.side p{color:var(--ink2);margin-bottom:14px}
+.side p b{color:var(--ink);font-weight:600}
+.rail{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;padding-top:20px;
+  border-top:1px solid var(--line)}
+.rail button{background:var(--card);border:1px solid var(--line);color:var(--ink2);
+  font:inherit;border-radius:var(--r);padding:11px 15px;cursor:pointer;
+  transition:border-color .12s,color .12s,transform .06s}
+.rail button:hover{border-color:#cdc5b8;color:var(--ink)}
+.rail button:active{transform:scale(.97);background:var(--soft)}
+
+@media (max-width:820px){
+  .open{padding:64px 0 56px}
+  .phone{width:100%;max-width:372px;height:660px}
+  .side{max-width:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<div class="rail">
-  <h1>BOTTOM UP</h1>
-  <p>社員が触る画面です。<b>通信しません。</b>入力した内容は画面を離れると消え、どこにも保存されません。
-    <b>名前は一つも出てきません。</b>出てくるのは役職だけです。</p>
-  <div class="hd">ためしてみる</div>
-  <div class="demo">
-    <button id="dHome">今月の確認（社員が毎月やること）</button>
-    <button id="dSetup">会社が最初に1回やる設定</button>
-    <button id="dMail">集まったとき、外に届くもの</button>
-    <button id="dReset">最初に戻す</button>
+<div class="wrap">
+
+<div class="open">
+  <div class="c">
+    <div class="b">ひとりなら、ただの不満だ。</div>
+    <div class="gap"></div>
+    <div class="t">
+      おかしいと思った。<br>
+      でも、思ったのは自分だけかもしれない。<br>
+      そう思った瞬間に、人は黙る。
+    </div>
+    <div class="gap"></div>
+    <div class="t">
+      黙った人が、十人いる。<br>
+      十人とも、自分ひとりだと思っている。
+    </div>
+    <div class="gap"></div>
+    <div class="b">これが、この国の会社だ。</div>
+
+    <div class="rule"></div>
+
+    <div class="t">
+      一番下にいる人が、一番よく見ている。<br>
+      毎日その判断を見て、誰が辞めたかを知っている。
+    </div>
+    <div class="gap"></div>
+    <div class="b">見ている人に、権限がない。<br>権限がある人は、見ていない。</div>
+    <div class="gap"></div>
+    <div class="t">この二つが、何十年もつながっていない。</div>
+
+    <div class="rule"></div>
+
+    <div class="t">つなぐ。やることは、それだけだ。</div>
+    <div class="gap"></div>
+    <div class="t">人をどかすための道具か、と聞かれたら。</div>
+    <div class="b">そうだ、と答える。</div>
+    <div class="gap"></div>
+    <div class="t">
+      ごまかさない。<br>
+      任せられない人に、任せたままにしないための道具だ。<br>
+      それは後ろ暗いことではない。<br>
+      誰かが先にやっておくべきだったことだ。
+    </div>
+    <div class="gap"></div>
+    <div class="t">
+      ただし、どかすのはこの道具ではない。<br>
+      十人が同じことを思っていた、という事実だ。
+    </div>
+
+    <div class="rule"></div>
+
+    <div class="t">ひとりの不満は、不満のままだ。</div>
+    <div class="b">十人の不満は、事実だ。</div>
+    <div class="gap"></div>
+    <div class="b">事実を、隠してはいけない。</div>
+
+    <div class="sig">BOTTOM UP<span>下から、上へ。</span></div>
   </div>
-  <div class="foot">役職の一覧は会社ごとに違います。ここでは15人ほどの会社を想定して、6つ登録してある状態にしてあります。</div>
 </div>
 
-<div class="phone">
-  <div class="nav" id="nav"></div>
-  <div class="view" id="view"></div>
-  <div class="toast" id="toast"></div>
+<div class="tool">
+  <div class="hd">
+    <div class="t">社員が触る画面</div>
+    <div class="s">通信はしません。保存もしません。この場で動いているだけです。</div>
+  </div>
+
+  <div class="stage">
+    <div class="phone">
+      <div class="nav" id="nav"></div>
+      <div class="view" id="view"></div>
+    </div>
+
+    <div class="side">
+      <div class="ask">回して、名前を書いて、出す</div>
+      <p>役職は<b>約130種類</b>入っています。左で区分、右で役職。
+        会社ごとの設定は要りません。入れた瞬間から使えます。</p>
+      <p>役職を選んだら、<b>その人の本名を書きます。</b>
+        部長が3人いても、これで一人に決まります。</p>
+      <p><b>出した人の名前は、どこにも残りません。</b>
+        本名を書くのは、相手のほうだけです。</p>
+      <p>理由は聞きません。理由を書かせると、<b>書き方で誰が出したか分かってしまう</b>からです。</p>
+      <div class="rail">
+        <button id="dHome">今月の確認</button>
+        <button id="dTally">集計を見る</button>
+        <button id="dMail">外に届くもの</button>
+        <button id="dReset">最初に戻す</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 </div>
 
 <script>
 'use strict';
 
-/* ─────────────────────────────────────────────
-   役職カタログ
-   日本の会社で使われている役職を、会社法上の機関から
-   現場の役職まで並べたもの。会社はここから自分のところに
-   実在するものだけを選ぶ。無ければ自分で書き足す。
-   ───────────────────────────────────────────── */
-const CATALOG = [
-  ['会社を代表する人', [
-    '代表取締役社長','代表取締役','代表取締役会長','代表取締役副社長',
-    '代表執行役','代表社員','社長','会長','副社長','副会長','頭取','理事長'
-  ]],
-  ['取締役', [
-    '取締役','専務取締役','常務取締役','取締役会長','取締役副社長',
-    '取締役相談役','社外取締役','社外役員','執行役','業務執行社員','理事'
-  ]],
-  ['CxO', [
-    'CEO','COO','CFO','CTO','CIO','CMO','CHRO','CSO','CRO',
-    'CPO','CISO','CLO','CDO','CCO','CBO'
-  ]],
-  ['執行役員', [
-    '執行役員','上席執行役員','常務執行役員','専務執行役員','首席執行役員'
-  ]],
-  ['監査', [
-    '監査役','常勤監査役','社外監査役','監査等委員','会計参与','内部監査室長'
-  ]],
-  ['相談役・顧問', [
-    '相談役','顧問','特別顧問','名誉会長','名誉顧問','参与','フェロー'
-  ]],
-  ['部門を率いる人', [
-    '本部長','事業部長','統括部長','部長','副部長','次長','部長代理',
-    '室長','局長','支社長','支店長','営業所長','工場長','所長',
-    'センター長','店長','総括','ディレクター'
-  ]],
-  ['現場を率いる人', [
-    '課長','課長代理','係長','主幹','主査','主任','班長','職長',
-    'ゼネラルマネージャー','シニアマネージャー','マネージャー',
-    'グループリーダー','チームリーダー','ユニット長','リーダー'
-  ]]
+/* 日本の会社の役職。区分8つ、約130件。 */
+const CAT = [
+  ['代表', ['代表取締役社長','代表取締役','代表取締役会長','代表取締役副社長','代表執行役',
+    '代表執行役社長','代表社員','社長','会長','副社長','副会長','頭取','理事長','総裁','学長',
+    '園長','代表理事','オーナー','創業者','ファウンダー']],
+  ['取締役', ['取締役','専務取締役','常務取締役','取締役会長','取締役副社長','取締役相談役',
+    '取締役兼執行役員','社外取締役','独立社外取締役','筆頭取締役','執行役','業務執行社員',
+    '理事','常務理事','専務理事','評議員','発起人','社員（合同会社）']],
+  ['CxO', ['CEO','COO','CFO','CTO','CIO','CMO','CHRO','CSO','CRO','CPO','CISO','CLO','CDO',
+    'CCO','CBO','CAO','CXO','CKO','CGO']],
+  ['執行役員', ['執行役員','上席執行役員','常務執行役員','専務執行役員','首席執行役員',
+    '執行役員補','カンパニー長','カンパニープレジデント','事業責任者','事業統括']],
+  ['監査', ['監査役','常勤監査役','社外監査役','監査役会議長','監査等委員','監査等委員長',
+    '会計参与','内部監査室長','監査部長','コンプライアンス責任者','リスク管理責任者']],
+  ['顧問', ['相談役','顧問','特別顧問','経営顧問','技術顧問','法律顧問','財務顧問',
+    '名誉会長','名誉社長','名誉顧問','参与','フェロー','アドバイザー','社友']],
+  ['部門長', ['本部長','副本部長','事業部長','副事業部長','統括部長','部長','副部長','次長',
+    '部長代理','室長','副室長','局長','部門長','支社長','支店長','営業所長','工場長','所長',
+    'センター長','店長','総括','ディレクター','シニアディレクター','ゼネラルマネージャー']],
+  ['現場長', ['課長','課長代理','係長','主幹','主査','主任','班長','職長','現場監督','棟梁',
+    'シニアマネージャー','マネージャー','アシスタントマネージャー','グループリーダー',
+    'チームリーダー','ユニット長','リーダー','サブリーダー','チーフ','主席','主務','統括主任']]
 ];
 
-/* 会社が登録した役職。ここでは15人ほどの会社を想定した初期値。 */
-const DEFAULT_POSTS = [
-  '代表取締役社長','専務取締役','執行役員','営業部長','開発部長','管理室長'
-];
-
-const REASON_NOTE = '理由は聞きません。理由を書かせると、書き方で誰か分かってしまうからです。';
+const ROW = 44;
+const VOTERS = 15;
+const NEED = 10;   /* 15人の3人に2人 */
 
 const S = {
-  screen : 'home',
-  posts  : DEFAULT_POSTS.slice(),   // 会社が登録した役職
-  picked : [],                      // 今月えらんだ役職
-  draft  : '',                      // 設定画面で書き足し中の文字
-  sent   : false,
-  /* 法令違反のほう */
-  lawTarget : null,                 // 役職名、または '会社'
-  lawWhat   : '',
-  lawWhen   : '',
-  lawProof  : null
+  screen:'home',
+  picks:[],                 /* [{role, name}] */
+  g:0, r:0,                 /* ぐるぐるの位置 */
+  pickFor:'vote',           /* vote | law */
+  pending:null, draft:'',
+  others:11,
+  lawTarget:null, lawWhat:'', lawWhen:'', lawProof:null
 };
 
-const $    = id => document.getElementById(id);
-const esc  = s => String(s).replace(/[&<>"']/g, c =>
-  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const has  = p => S.picked.indexOf(p) >= 0;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 名前は書き方の揺れを落としてから比べる */
+const norm = s => s.replace(/[\s\u3000]+/g,'');
 
-/* 画面を替えたら、端末の中だけを先頭に戻す。
-   ページごと先頭に飛ばすと、狭い画面で端末が視界から消える。 */
-function go(screen){ S.screen = screen; render(); $('view').scrollTop = 0; }
+const V = {};
 
-function toast(msg){
-  const t = $('toast');
-  t.textContent = msg; t.classList.add('on');
-  clearTimeout(toast._t);
-  toast._t = setTimeout(()=>t.classList.remove('on'), 1900);
-}
+V.home = () => {
+  const n = S.picks.length;
+  return `
+  <div class="ask">今月の確認</div>
+  <div class="say lead">任せられないと思う人はいますか。</div>
+  ${n ? S.picks.map((p,i)=>`
+    <div class="opt" data-open="${i}">
+      <span class="who">${esc(p.name)}<span>${esc(p.role)}</span></span>
+      <button class="del" data-del="${i}">外す</button>
+    </div>`).join('')
+    : `<div class="none">まだ誰も選んでいません。</div>`}
+  <button class="btn" id="toPick">${n ? 'もう一人えらぶ' : '役職をえらぶ'}</button>
+  <div class="say" style="margin-top:20px">全員が毎月出します。<b>出したこと自体は、何の情報にもなりません。</b></div>
+  <div class="act">
+    <button class="btn p" id="toCheck">${n ? `${n}人ぶん出す` : 'ありません、で出す'}</button>
+    <button class="sub" id="toLaw">法律に反することを見た</button>
+  </div>`;
+};
 
-/* ───── 届け先の見当をつける ───── */
+V.pick = () => `
+  <div class="ask">どの役職の人ですか</div>
+  <div class="say">左で区分、右で役職。<b>回して合わせてください。</b></div>
+  <div class="drum">
+    <div class="col g"><div class="band"></div><div class="reel" id="reelG"></div></div>
+    <div class="col"><div class="band"></div><div class="reel" id="reelR"></div></div>
+  </div>
+  <div class="hint" id="hint"></div>
+  <div class="act end">
+    <button class="btn p" id="toName">この役職にする</button>
+  </div>`;
+
+V.name = () => `
+  <div class="ask">その人の本名</div>
+  <div class="say lead"><b>${esc(S.pending||'')}</b> の人の名前を書いてください。
+    同じ役職が何人いても、これで一人に決まります。</div>
+  <input type="text" id="nm" value="${esc(S.draft)}" placeholder="山田 太郎" autocomplete="off">
+  <div class="cap">社内で呼ばれている名前で構いません。書き方の違いは揃えて数えます。</div>
+  <div class="act end">
+    <button class="btn p" id="addPick" ${norm(S.draft)?'':'disabled'}>決める</button>
+  </div>`;
+
+V.check = () => {
+  const n = S.picks.length;
+  return `
+  <div class="ask">これで出します</div>
+  ${n ? `<div class="card">
+      <div class="l">任せられないと思う人</div>
+      ${S.picks.map(p=>`<div class="v"><b>${esc(p.name)}</b>　${esc(p.role)}</div>`).join('')}
+    </div>`
+    : `<div class="card"><div class="v"><b>ありません</b></div>
+       <div class="l">思い当たる人はいない、として出します</div></div>`}
+  <div class="say">誰が何を出したかは、会社にも、私たちにも分かりません。</div>
+  <div class="say">理由は聞きません。<b>理由を書かせると、書き方で誰か分かってしまうからです。</b></div>
+  <div class="act">
+    <button class="btn p" id="send">出す</button>
+    <button class="sub" id="again">えらび直す</button>
+  </div>`;
+};
+
+V.done = () => `
+  <div class="fin">
+    <div class="m">預かりました</div>
+    <p>今月はこれで終わりです。来月また同じ画面が出ます。<br>
+      出したものは、あなたの端末にも残していません。</p>
+  </div>
+  <div class="act end">
+    <button class="btn" id="toTally">集計がどうなるか見る</button>
+    <button class="btn" id="close">閉じる</button>
+  </div>`;
+
+V.tally = () => {
+  const rows = S.picks.length ? S.picks : [{role:'代表取締役社長', name:'（例）山田 太郎'}];
+  const ok = S.others >= NEED;
+  return `
+  <div class="ask">集計</div>
+  <div class="say">${VOTERS}人の会社で、同じ人を選んだのが何人いたか。
+    <b>届くのは${NEED}人からです。</b></div>
+  <div class="say" style="margin-bottom:6px">同じことを思っていた人　<b>${S.others}</b> / ${VOTERS}</div>
+  <div class="gauge"><i class="${ok?'y':''}" style="width:${S.others/VOTERS*100}%"></i></div>
+  <div class="num">
+    ${[4,9,10,13].map(n=>`<button data-n="${n}" class="${S.others===n?'on':''}">${n}人</button>`).join('')}
+  </div>
+  <div class="res">
+    ${rows.map(p=>`<div class="r">
+      <span class="n">${esc(p.name)}　${esc(p.role)}</span>
+      <span class="j ${ok?'y':'n'}">${ok?'届きます':'届きません'}</span>
+    </div>`).join('')}
+  </div>
+  <div class="say" style="margin-top:16px">${ok
+    ? '社外の受け取り手に届きます。<b>人数も割合も出しません。</b>届くのは役職と名前だけです。'
+    : '誰にも届きません。答えは期限とともに消えます。<b>届かなかったことも、誰にも分かりません。</b>'}</div>
+  <div class="act end"><button class="btn" id="toMail">届くものを見る</button></div>`;
+};
+
+V.mail = () => `
+  <div class="ask">外に届くもの</div>
+  <div class="say">成立したときだけ、これが社外の受け取り手に届きます。</div>
+  <div class="mail">
+    <div class="to">社外の受け取り手</div>
+    ${(S.picks.length?S.picks:[{role:'代表取締役社長',name:'（例）山田 太郎'}])
+      .map(p=>`<div class="ln"><b>${esc(p.name)}</b>　${esc(p.role)}</div>`).join('')}
+    <div class="ln" style="margin-top:12px">について、役員を除く社員の3人に2人を超えました。</div>
+  </div>
+  <div class="say">人数は書きません。<b>${VOTERS}人の会社で「75%」と書けば、9人だと一瞬で逆算されます。</b></div>
+  <div class="say">ご本人には届きません。会社にも届きません。</div>`;
+
+/* 法令違反 ― 署名の箱とは完全に別 */
+V.lawIntro = () => `
+  <div class="ask">法律に反することを見た</div>
+  <div class="say lead">これは上の確認とはまったく別の箱です。<b>匿名ではありません。</b></div>
+  <div class="card">
+    <div class="v"><b>いまは受け取りません。</b></div>
+    <div class="l">守る体制がまだ無いからです。文章を作るところまでやって、
+      出すかどうかはご自分で決めてください。保護されるふりはしません。</div>
+  </div>
+  <div class="say">誰について、または何についての話ですか。</div>
+  <button class="opt ${S.lawTarget==='会社'?'on':''}" data-target="会社">
+    <span class="who">会社そのもの<span>特定の役職の話ではない</span></span></button>
+  ${S.picks.map(p=>`<button class="opt ${S.lawTarget===p.role?'on':''}" data-target="${esc(p.role)}">
+    <span class="who">${esc(p.name)}<span>${esc(p.role)}</span></span></button>`).join('')}
+  <button class="opt" data-lawpick="1">
+    <span class="who">別の役職の人<span>回して選ぶ</span></span></button>
+  <div class="act end">
+    <button class="btn p" id="toWhat" ${S.lawTarget?'':'disabled'}>
+      ${S.lawTarget ? `「${esc(S.lawTarget)}」ですすむ` : 'えらんでください'}</button>
+  </div>`;
+
+V.lawWhat = () => `
+  <div class="ask">何があったか</div>
+  <div class="say lead">見たこと、聞いたことだけ書いてください。推測は書かないでください。</div>
+  <input type="text" id="w1" value="${esc(S.lawWhen)}" placeholder="いつごろ　例：2026年11月から" autocomplete="off">
+  <textarea id="w2" rows="5" placeholder="何があったか　例：残業した分が勤怠に入っていない">${esc(S.lawWhat)}</textarea>
+  <div class="cap">証拠はありますか。</div>
+  ${['ある','一部ある','ない'].map(x=>`
+    <button class="opt ${S.lawProof===x?'on':''}" data-proof="${x}"><span class="who">${x}</span></button>`).join('')}
+  <div class="act end">
+    <button class="btn p" id="toRoute" ${S.lawWhat.trim()&&S.lawProof?'':'disabled'}>
+      持っていき先を見る</button>
+  </div>`;
+
 function routeOf(){
   const t = S.lawWhat || '';
   const labour = /残業|勤怠|労働|賃金|給与|給料|休憩|休日|安全|長時間|未払|ハラス|パワハラ|セクハラ|有給|解雇/.test(t);
@@ -328,372 +475,189 @@ function routeOf(){
   return {to:null};
 }
 
-/* ─────────────────────────────────────────────
-   画面
-   ───────────────────────────────────────────── */
-const V = {
-
-/* ── 今月の確認 ───────────────────────────── */
-home(){
-  const n = S.picked.length;
-  return `
-    <div class="ask">今月の確認</div>
-    <div class="say lead">任せられないと思う役職はありますか。</div>
-    <div class="opts">
-      ${S.posts.map(p=>`
-        <div class="opt${has(p)?' on':''}" data-post="${esc(p)}">
-          <div class="mk"></div>
-          <div class="tx">${esc(p)}</div>
-        </div>`).join('')}
-    </div>
-    <div class="say">全員が毎月出します。<b>出したこと自体は、何の情報にもなりません。</b></div>
-    <div class="act">
-      <button class="btn p" id="toCheck">${n ? `${n}つ選んで出す` : 'ありません、で出す'}</button>
-      <button class="sub" id="toLaw">法律に反することを見た</button>
-    </div>`;
-},
-
-/* ── 確認 ─────────────────────────────────── */
-check(){
-  const n = S.picked.length;
-  return `
-    <div class="ask">これで出します。</div>
-    ${n ? `
-      <div class="block">
-        <div class="k">任せられないと思う役職</div>
-        ${S.picked.map(p=>`<div class="v">${esc(p)}</div>`).join('')}
-      </div>` : `
-      <div class="block">
-        <div class="k">今月</div>
-        <div class="v">ありません</div>
-      </div>`}
-    <div class="say">出したあと、取り消せます。今月の確認が閉じるまでは、何度でも出し直せます。</div>
-    <div class="tip">
-      <b>誰が何を出したかは、会社にも、私たちにも分かりません。</b>
-      出した中身は、この端末を出る前に暗号になります。
-    </div>
-    <div class="say">${REASON_NOTE}</div>
-    <div class="act">
-      <button class="btn p" id="send">出す</button>
-      <button class="btn t" id="backHome">えらび直す</button>
-    </div>`;
-},
-
-/* ── 預かりました ─────────────────────────── */
-done(){
-  return `
-    <div class="done">
-      <div class="seal"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
-      <div class="ask">預かりました。</div>
-      <div class="say">今月の確認は、7日に閉じます。</div>
-    </div>
-    <div class="block">
-      <div class="k">このあと</div>
-      <div class="v">3人に2人が同じことを思っていたら、社外の受け取り手に届きます。<span>届くのは役職の名前だけです。人数も割合も、誰にも出ません。</span></div>
-    </div>
-    <div class="act end">
-      <button class="btn s" id="backHome">出し直す</button>
-      <button class="btn t" id="close">閉じる</button>
-    </div>`;
-},
-
-/* ── 会社が最初に1回やる設定 ──────────────── */
-setup(){
-  const ok = S.draft.trim().length > 0 && S.posts.indexOf(S.draft.trim()) < 0;
-  return `
-    <div class="ask">この会社にある役職を<br>えらんでください。</div>
-    <div class="say lead">社員の画面には、ここで選んだものだけが出ます。
-      <b>実在しない役職は入れないでください。</b>選択肢が多いほど押されなくなります。</div>
-
-    ${S.posts.length ? `
-      <div class="block" style="background:none;padding:0;margin-bottom:8px">
-        <div class="k">登録ずみ（${S.posts.length}）</div>
-      </div>
-      <div class="mine">
-        ${S.posts.map(p=>`
-          <div class="row">
-            <div class="nm">${esc(p)}</div>
-            <button class="del" data-del="${esc(p)}">外す</button>
-          </div>`).join('')}
-      </div>` : `<div class="none">まだ一つも登録されていません。</div>`}
-
-    <div class="say lead" style="margin-top:20px">ここに無い役職は、自分で書いてください。</div>
-    <div class="add">
-      <input class="inp" id="newPost" placeholder="例：営業推進室長" value="${esc(S.draft)}">
-      <button id="addPost" ${ok?'':'disabled'}>足す</button>
-    </div>
-
-    <div class="say lead">よく使われる役職</div>
-    ${CATALOG.map(([g,items])=>`
-      <div class="grp">${esc(g)}</div>
-      <div class="cat">
-        ${items.map(p=>`
-          <button class="pick${S.posts.indexOf(p)>=0?' on':''}" data-add="${esc(p)}">${esc(p)}</button>
-        `).join('')}
-      </div>`).join('')}
-
-    <div class="act end">
-      <button class="btn p" id="doneSetup">これで決める</button>
-    </div>`;
-},
-
-/* ── 法令違反：入口 ───────────────────────── */
-lawIntro(){
-  const t = S.lawTarget;
-  return `
-    <div class="ask">法律に反することを見た</div>
-    <div class="say lead">これは、毎月の確認とは<b>別の箱</b>です。混ざりません。</div>
-    <div class="hon">
-      <span class="hd">先に言っておきます</span>
-      いまのBOTTOM UPは、これを<b>受け取りません。</b>送信ボタンはありません。
-      作れるのは、<b>あなたが自分で持っていくための文章だけ</b>です。
-      受け取ると、守れないのに守るふりをすることになるからです。
-    </div>
-    <div class="say">どこのことですか。</div>
-    <div class="opts">
-      ${S.posts.map(p=>`
-        <div class="opt${t===p?' on':''}" data-target="${esc(p)}">
-          <div class="mk rd"></div><div class="tx">${esc(p)}</div>
-        </div>`).join('')}
-      <div class="opt${t==='会社'?' on':''}" data-target="会社">
-        <div class="mk rd"></div>
-        <div class="tx">会社そのもの<span>特定の役職ではなく、会社としてやっている</span></div>
-      </div>
-    </div>
-    <div class="act end">
-      <button class="btn p" id="toWhat" ${t?'':'disabled'}>すすむ</button>
-      <button class="btn t" id="backHome">やめる</button>
-    </div>`;
-},
-
-/* ── 法令違反：何があったか ───────────────── */
-lawWhat(){
-  const ok = S.lawWhat.trim().length >= 10;
-  return `
-    <div class="ask">何があったか、<br>書いてください。</div>
-    <div class="say lead">ここに書いたものは<b>どこにも送られません。</b>画面を離れると消えます。</div>
-    <div class="fld">
-      <label>いつのことですか</label>
-      <input class="inp" id="w1" placeholder="例：2026年11月から、いまも続いている" value="${esc(S.lawWhen)}">
-    </div>
-    <div class="fld">
-      <label>何がありましたか</label>
-      <textarea class="inp ta" id="w2" placeholder="見たこと、聞いたことを、そのまま書いてください。">${esc(S.lawWhat)}</textarea>
-    </div>
-    <div class="fld">
-      <label>残っているものはありますか</label>
-      <div class="chips">
-        ${['ある','一部ある','ない'].map(c=>`
-          <button class="chip${S.lawProof===c?' on':''}" data-proof="${c}">${c}</button>`).join('')}
-      </div>
-    </div>
-    <div class="act end">
-      <button class="btn p" id="toRoute" ${ok?'':'disabled'}>持っていき先を見る</button>
-    </div>`;
-},
-
-/* ── 法令違反：持っていき先 ───────────────── */
-lawRoute(){
+V.lawRoute = () => {
   const r = routeOf();
   return `
-    <div class="ask">${r.to ? `${esc(r.to)}に<br>持っていくのが早いです。` : 'どこに持っていくか、<br>決めましょう。'}</div>
-    ${r.to ? `
-      <div class="block">
-        <div class="k">持っていき先</div>
-        <div class="v">${esc(r.to)}<span>${esc(r.why)}</span></div>
-      </div>` : `
-      <div class="say lead">書かれた内容からは、どこが一番強く動けるか決められませんでした。
-        まずは会社の外の相談窓口に、そのまま持っていくのが確実です。</div>`}
-    <div class="tip">
-      <b>2026年12月1日から、法律が変わりました。</b>
-      通報したことを理由に解雇や懲戒をすると、会社に刑事罰がつきます。
-      通報から1年以内の解雇や懲戒は、通報が理由だったと推定されます。
-    </div>
-    <div class="hon">
-      <span class="hd">ただし</span>
-      これは<b>起きたあとに戦える</b>という話で、<b>起きないという話ではありません。</b>
-      BOTTOM UPはあなたを守れません。守れるのは、記録と日付だけです。
-    </div>
-    <div class="act end">
-      <button class="btn p" id="toDraft">持っていく文章を作る</button>
-    </div>`;
-},
-
-/* ── 法令違反：文面 ───────────────────────── */
-lawDraft(){
-  const r = routeOf();
-  return `
-    <div class="ask">これを持っていってください。</div>
-    <div class="say lead">この端末の中だけで作っています。<b>どこにも送っていません。</b></div>
-    <div class="draft">${esc(draftText())}</div>
-    <div class="block">
-      <div class="k">持っていったら</div>
-      <div class="v">その日付を控えてください<span>${r.to?esc(r.to)+'に':''}いつ持っていったかが、あとで一番効きます。</span></div>
-    </div>
-    <div class="act end">
-      <button class="btn p" id="copy">文章をコピーする</button>
-      <button class="btn t" id="backHome">閉じる</button>
-    </div>`;
-},
-
-/* ── 外に届くもの ─────────────────────────── */
-mail(){
-  const p = S.posts[0] || '代表取締役社長';
-  return `
-    <div class="mail">
-      <div class="say">社外の受け取り手に届くもの</div>
-      <div class="subj">${esc(p)}について、<br>届きました。</div>
-      <div class="say">${esc(p)}について「この人には任せられない」という声が、
-        役員を除く社員の3人に2人を超えました。</div>
-      <div class="q">届きました</div>
-      <div class="say">人数は書きません。割合も書きません。
-        <b>15人の会社で「75%」と書けば、9人だと一瞬で逆算されるからです。</b></div>
-      <div class="say">理由も書きません。聞いていないからです。</div>
-      <div class="to">
-        <div class="k">届いた先</div>
-        <div class="r">社外の受け取り手</div>
-        <div class="r x">会社の中には、誰にも届いていません</div>
-        <div class="r x">${esc(p)}本人にも届いていません</div>
-      </div>
-    </div>`;
-}
+  <div class="ask">持っていき先</div>
+  ${r.to ? `<div class="card"><div class="v"><b>${r.to}</b></div><div class="l">${r.why}</div></div>`
+    : `<div class="card"><div class="v"><b>決められませんでした</b></div>
+       <div class="l">書かれた内容からは、どこが扱うか判断できません。
+         弁護士に相談するのが確実です。</div></div>`}
+  <div class="say">2026年12月1日から、通報を理由にした解雇や懲戒に<b>刑事罰</b>がつきました。
+    通報から1年以内の解雇は、通報が理由だったと推定されます。</div>
+  <div class="say"><b>それでも、守られる保証はありません。</b>
+    法律が変わったことと、あなたが無事でいられることは別の話です。</div>
+  <div class="act end"><button class="btn p" id="toDraft">文章を作る</button></div>`;
 };
 
-/* ───── 持っていく文章 ───── */
 function draftText(){
   const r = routeOf();
-  const t = S.lawTarget === '会社'
-    ? '会社として（特定の役職の話ではありません）'
-    : `${S.lawTarget}について`;
   return [
-    r.to ? `${r.to} ご担当者さま` : 'ご担当者さま',
-    '',
-    '勤務先で、法令に反すると思われることを見ましたので、お知らせします。',
-    '',
-    `【いつ】 ${S.lawWhen || '（書いてください）'}`,
-    `【どこの話か】 ${t}`,
-    `【何があったか】`,
-    S.lawWhat || '（書いてください）',
-    `【残っているもの】 ${S.lawProof || '（書いてください）'}`,
-    '',
-    '公益通報者保護法にもとづく通報として扱っていただけますと幸いです。',
-    'この通報をしたことが勤務先に伝わらないよう、お取り扱いをお願いいたします。'
+    (r.to||'（持っていき先）') + ' 御中', '',
+    '下記について申告します。', '',
+    '【どこの話か】 ' + (S.lawTarget==='会社'
+      ? '会社として（特定の役職の話ではありません）' : S.lawTarget + 'について'),
+    '【いつごろ】 ' + (S.lawWhen || '（未記入）'),
+    '【何があったか】', S.lawWhat || '（未記入）',
+    '【証拠】 ' + (S.lawProof || '（未選択）'), '', '以上'
   ].join('\n');
 }
 
-/* ─────────────────────────────────────────────
-   描く
-   ───────────────────────────────────────────── */
-const BACK = { check:'home', done:null, setup:null, lawIntro:'home',
-               lawWhat:'lawIntro', lawRoute:'lawWhat', lawDraft:'lawRoute', mail:'home' };
+V.lawDraft = () => `
+  <div class="ask">できた文章</div>
+  <div class="say">このまま持っていけます。<b>私たちは受け取りません。送信もしません。</b></div>
+  <textarea rows="13" readonly>${esc(draftText())}</textarea>
+  <div class="say"><b>出す前に弁護士に見せてください。</b>
+    一度出すと取り消せません。無料の法律相談は各地の弁護士会にあります。</div>
+  <div class="act end"><button class="btn" id="copy">書き写す用に選ぶ</button></div>`;
+
+/* ── ぐるぐる ───────────────────────── */
+/* scroll-snap が効いたまま scrollTop を代入すると、隣の行に吸い寄せられて1つずれる。
+   位置を合わせる間だけ snap を切る。これをやらないと、画面に戻ったとき別の役職が出る。 */
+function put(id, i){
+  const el = $(id); if (!el) return;
+  el.style.scrollSnapType = 'none';
+  el.scrollTop = i * ROW;
+  paint(id);
+  requestAnimationFrame(()=>{ el.style.scrollSnapType = ''; });
+}
+function buildDrum(){
+  $('reelG').innerHTML = '<div class="pad"></div>' +
+    CAT.map(c=>`<div class="w">${esc(c[0])}</div>`).join('') + '<div class="pad"></div>';
+  drawRoles();
+  put('reelG', S.g);
+  put('reelR', S.r);
+  wireReel('reelG', i => { if (i===S.g) return;
+    S.g = i; S.r = 0; drawRoles(); put('reelR', 0); hint(); });
+  wireReel('reelR', i => { S.r = i; hint(); });
+  hint();
+}
+function drawRoles(){
+  $('reelR').innerHTML = '<div class="pad"></div>' +
+    CAT[S.g][1].map(r=>`<div class="w">${esc(r)}</div>`).join('') + '<div class="pad"></div>';
+}
+/* 中央からの距離で回す。これが「ぐるぐる」の見た目そのもの。 */
+function paint(id){
+  const el = $(id); if (!el) return;
+  const c = el.scrollTop / ROW;
+  el.querySelectorAll('.w').forEach((w,i)=>{
+    const d = i - c, a = Math.min(Math.abs(d), 3);
+    w.style.transform = `rotateX(${d*-19}deg) translateZ(${-a*9}px)`;
+    w.style.opacity = Math.max(0, 1 - a*0.33);
+    w.classList.toggle('on', Math.abs(d) < 0.5);
+  });
+}
+/* 選んだ値は、止まってからではなく、動くたびに更新する。
+   止まるのを待つと、滑っている最中に次へ進んだ人が古い値を持っていく。
+   押して選んだときは、まだ1ミリも動いていないので、その場で確定させる。 */
+function wireReel(id, onPick){
+  const el = $(id);
+  let raf = null;
+  const idx = () => Math.max(0,
+    Math.min(el.querySelectorAll('.w').length - 1, Math.round(el.scrollTop / ROW)));
+  el.addEventListener('scroll', ()=>{
+    if (raf) return;
+    raf = requestAnimationFrame(()=>{ raf = null; paint(id); onPick(idx()); });
+  }, {passive:true});
+  el.addEventListener('click', e=>{
+    const w = e.target.closest('.w'); if (!w) return;
+    const i = [...el.querySelectorAll('.w')].indexOf(w);
+    onPick(i);                                   /* 先に確定させる */
+    el.scrollTo({top: i*ROW, behavior:'smooth'}); /* 見た目はあとから追いつく */
+  });
+}
+const curRole = () => CAT[S.g][1][Math.min(S.r, CAT[S.g][1].length - 1)];
+function hint(){
+  const h = $('hint'); if (!h) return;
+  h.innerHTML = esc(CAT[S.g][0]) + '　<b>' + esc(curRole()) + '</b>';
+}
+
+/* ── 進み方 ─────────────────────────── */
+const BACK = { home:null, pick:'home', name:'pick', check:'home', done:null,
+               tally:'home', mail:'home',
+               lawIntro:'home', lawWhat:'lawIntro', lawRoute:'lawWhat', lawDraft:'lawRoute' };
 
 function render(){
   $('view').innerHTML = V[S.screen]();
   const b = BACK[S.screen];
   $('nav').innerHTML = b ? `<button class="back" data-go="${b}">もどる</button>` : '';
+  if (S.screen === 'pick') buildDrum();
+  if (S.screen === 'name'){ const n = $('nm'); if (n) n.focus(); }
 }
-
-/* 入力中にフォーカスを失わせないため、ボタンの出し入れだけ別にする */
-function softSetup(){
-  const v  = $('newPost').value;
-  S.draft  = v;
-  const ok = v.trim().length > 0 && S.posts.indexOf(v.trim()) < 0;
-  $('addPost').disabled = !ok;
-}
+/* 画面を替えたら端末の中だけを先頭に戻す。ページごと飛ばすと端末が視界から消える。 */
+function go(s){ S.screen = s; render(); $('view').scrollTop = 0; }
 
 function wire(){
   const phone = document.querySelector('.phone');
 
   phone.onclick = e => {
     const t = e.target;
+    const g = t.closest('[data-go]');          if (g) return go(g.dataset.go);
+    const d = t.closest('[data-del]');
+    if (d){ S.picks.splice(+d.dataset.del, 1); render(); return; }
+    const o = t.closest('[data-open]');
+    if (o){ const i = +o.dataset.open, p = S.picks[i];
+      S.pending = p.role; S.draft = p.name; S.picks.splice(i,1); return go('name'); }
 
-    const goEl = t.closest('[data-go]');
-    if (goEl) return go(goEl.dataset.go);
-
-    /* 今月の確認：役職をえらぶ */
-    const opt = t.closest('[data-post]');
-    if (opt){
-      const p = opt.dataset.post;
-      const i = S.picked.indexOf(p);
-      if (i < 0) S.picked.push(p); else S.picked.splice(i,1);
-      return render();
+    if (t.id === 'toPick'){ S.pickFor='vote'; return go('pick'); }
+    if (t.id === 'toName'){
+      S.pending = curRole();
+      if (S.pickFor==='law'){ S.lawTarget = S.pending; return go('lawIntro'); }
+      S.draft=''; return go('name');
     }
-
-    /* 設定：カタログから足す・外す */
-    const add = t.closest('[data-add]');
-    if (add){
-      const p = add.dataset.add;
-      const i = S.posts.indexOf(p);
-      if (i < 0) S.posts.push(p);
-      else { S.posts.splice(i,1); S.picked = S.picked.filter(x=>x!==p); }
-      return render();
+    if (t.id === 'addPick'){
+      if (!norm(S.draft)) return;
+      S.picks.push({role:S.pending, name:S.draft.trim()});
+      S.pending=null; S.draft=''; return go('home');
     }
-    const del = t.closest('[data-del]');
-    if (del){
-      S.posts  = S.posts.filter(x => x !== del.dataset.del);
-      S.picked = S.picked.filter(x => x !== del.dataset.del);
-      return render();
-    }
+    if (t.id === 'toCheck') return go('check');
+    if (t.id === 'again')   return go('home');
+    if (t.id === 'send')    return go('done');
+    if (t.id === 'toTally') return go('tally');
+    if (t.id === 'toMail')  return go('mail');
+    if (t.id === 'close'){ reset(); return; }
+    if (t.id === 'toLaw')   return go('lawIntro');
 
-    /* 法令違反：宛先 */
-    const tgt = t.closest('[data-target]');
-    if (tgt){ S.lawTarget = tgt.dataset.target; return render(); }
-
-    const pr = t.closest('[data-proof]');
-    if (pr){ S.lawProof = pr.dataset.proof; return render(); }
-
-    switch (t.id){
-      case 'toCheck':   return go('check');
-      case 'send':      S.sent = true; return go('done');
-      case 'backHome':  return go('home');
-      case 'close':     S.picked = []; S.sent = false; return go('home');
-      case 'toLaw':     return go('lawIntro');
-      case 'toWhat':    return go('lawWhat');
-      case 'toRoute':   return go('lawRoute');
-      case 'toDraft':   return go('lawDraft');
-      case 'addPost': {
-        const v = $('newPost').value.trim();
-        if (v && S.posts.indexOf(v) < 0){ S.posts.push(v); S.draft = ''; render(); }
-        return;
-      }
-      case 'doneSetup':
-        toast(`${S.posts.length}つ登録しました`);
-        return go('home');
-      case 'copy':
-        navigator.clipboard.writeText(draftText())
-          .then(()=>toast('コピーしました'))
-          .catch(()=>toast('コピーできませんでした'));
-        return;
-    }
+    const nb = t.closest('[data-n]');
+    if (nb){ S.others = +nb.dataset.n; render(); return; }
+    const lp = t.closest('[data-lawpick]');
+    if (lp){ S.pickFor='law'; return go('pick'); }
+    const tg = t.closest('[data-target]');
+    if (tg){ S.lawTarget = tg.dataset.target; render(); return; }
+    if (t.id === 'toWhat')  return go('lawWhat');
+    const pf = t.closest('[data-proof]');
+    if (pf){ S.lawProof = pf.dataset.proof; render(); return; }
+    if (t.id === 'toRoute') return go('lawRoute');
+    if (t.id === 'toDraft') return go('lawDraft');
+    if (t.id === 'copy'){ document.querySelector('textarea').select(); return; }
   };
 
+  /* 入力中に組み直すとフォーカスが飛ぶ。ボタンの出し入れだけ触る。 */
   phone.oninput = e => {
-    switch (e.target.id){
-      case 'newPost': return softSetup();
-      case 'w1': S.lawWhen = e.target.value; break;
-      case 'w2': S.lawWhat = e.target.value;
-                 $('toRoute').disabled = S.lawWhat.trim().length < 10; break;
-    }
+    const t = e.target;
+    if (t.id === 'nm'){ S.draft = t.value; $('addPick').disabled = !norm(t.value); return; }
+    if (t.id === 'w1'){ S.lawWhen = t.value; return; }
+    if (t.id === 'w2'){ S.lawWhat = t.value;
+      $('toRoute').disabled = !(t.value.trim() && S.lawProof); return; }
   };
-
   phone.onkeydown = e => {
-    if (e.target.id === 'newPost' && e.key === 'Enter'){
-      e.preventDefault();
-      const v = $('newPost').value.trim();
-      if (v && S.posts.indexOf(v) < 0){ S.posts.push(v); S.draft = ''; render(); }
+    if (e.key === 'Enter' && e.target.id === 'nm'){
+      e.preventDefault(); const b = $('addPick'); if (b && !b.disabled) b.click();
     }
   };
 }
 
-$('dHome') .onclick = ()=>{ go('home'); };
-$('dSetup').onclick = ()=>{ S.draft=''; go('setup'); };
-$('dMail') .onclick = ()=>{ go('mail'); };
-$('dReset').onclick = ()=>{
-  S.posts = DEFAULT_POSTS.slice();
-  S.picked = []; S.draft = ''; S.sent = false;
-  S.lawTarget = null; S.lawWhat = ''; S.lawWhen = ''; S.lawProof = null;
-  go('home');
-};
+function reset(){
+  S.screen='home'; S.picks=[]; S.g=0; S.r=0; S.pickFor='vote';
+  S.pending=null; S.draft=''; S.others=11;
+  S.lawTarget=null; S.lawWhat=''; S.lawWhen=''; S.lawProof=null;
+  render(); $('view').scrollTop = 0;
+}
+
+$('dHome').onclick  = ()=> go('home');
+$('dTally').onclick = ()=> go('tally');
+$('dMail').onclick  = ()=> go('mail');
+$('dReset').onclick = reset;
 
 wire();
 render();
