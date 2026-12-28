@@ -438,23 +438,39 @@ V.tally = () => {
     </div>`).join('')}
   </div>
   <div class="say" style="margin-top:16px">${ok
-    ? '社外の受け取り手に届きます。<b>人数も割合も出しません。</b>届くのは役職と名前だけです。'
+    ? '外に届きます。<b>人数も割合も出しません。</b>届くのは役職と名前だけです。'
     : '誰にも届きません。答えは期限とともに消えます。<b>届かなかったことも、誰にも分かりません。</b>'}</div>
-  <div class="act end"><button class="btn" id="toMail">届くものを見る</button></div>`;
+  <div class="act end"><button class="btn" id="toMail">どこに届くのか見る</button></div>`;
 };
 
+/* 会社の形は打たせていないので、選ばれた役職から決める。
+   「社員」が付く役職は合同会社の登記の言葉なので、その会社に株主はいない。 */
+function ownerWord(){
+  return S.picks.some(p => /社員|職務執行者/.test(p.role)) ? '出資している社員' : '株主';
+}
+
+/* 届け先は2つだけ。片方は会社の中に残り、片方は経営陣を決める立場に届く。
+   3つ目から先は、受け取る人が増えるほど「誰かが動くだろう」になって誰も動かない。 */
 V.mail = () => `
-  <div class="ask">外に届くもの</div>
-  <div class="say">3人に2人を超えたときだけ、これが届きます。</div>
+  <div class="ask">どこに届くのか</div>
+  <div class="say lead">届け先は2つです。<b>ご本人には、どちらも届きません。</b></div>
+  <div class="card">
+    <div class="v"><b>会社の問い合わせフォーム</b></div>
+    <div class="l">会社が、これを知ります。</div>
+  </div>
+  <div class="card">
+    <div class="v"><b>${ownerWord()}</b></div>
+    <div class="l">会社の外にいて、経営陣を決める立場の人が知ります。</div>
+  </div>
+  <div class="say">同じ日に、両方へ送ります。<b>要求は一行も書きません。</b>事実だけを置きます。</div>
+  <div class="ask" style="margin-top:30px">届く文面</div>
   <div class="mail">
-    <div class="to">社外の受け取り手</div>
     <div class="ln" style="color:var(--ink2);margin-bottom:8px">${esc(S.dom)}</div>
     ${(S.picks.length?S.picks:[{role:'代表取締役社長',name:'（例）山田 太郎'}])
       .map(p=>`<div class="ln"><b>${esc(p.name)}</b>　${esc(p.role)}</div>`).join('')}
-    <div class="ln" style="margin-top:12px">について、役員を除く社員の3人に2人を超えました。</div>
+    <div class="ln" style="margin-top:12px">について、現場で働く人の3人に2人を超えました。</div>
   </div>
-  <div class="say">何人だったかは書きません。<b>${VOTERS}人の会社で「75%」と書けば、9人だと一瞬で逆算されるからです。</b></div>
-  <div class="say">ご本人には届きません。会社にも届きません。</div>`;
+  <div class="say">何人だったかは書きません。<b>${VOTERS}人の会社で「75%」と書けば、9人だと一瞬で逆算されるからです。</b></div>`;
 
 /* 法令違反 ― 署名の箱とは完全に別 */
 V.lawIntro = () => `
@@ -600,7 +616,7 @@ function hint(){
 
 /* ── 進み方 ─────────────────────────── */
 const BACK = { join:null, home:null, pick:'home', name:'pick', check:'home', done:null,
-               tally:'home', mail:'home',
+               tally:'home', mail:'tally',
                lawIntro:'home', lawWhat:'lawIntro', lawRoute:'lawWhat', lawDraft:'lawRoute' };
 
 function render(){
