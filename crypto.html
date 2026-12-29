@@ -6,7 +6,7 @@
 <title>BOTTOM UP ― 誰も数を見られないまま数える</title>
 <meta name="claude:search" content="誰も数を見られないまま数が数えられることを、その場で試せるページです。1024ビットの安全素数の上で指数ElGamalを計算し、15人の答えを暗号にして掛け合わせ、社外のひとりが持つ鍵でだけ開きます。鍵を作る、答える、サーバーに見えているものを見る、開ける、という順に自分で動かせます。守れないことも正直に並べてあります。暗号・電子投票・準同型暗号のデモです。">
 <style>
-/* 決めごとは app.html と同じ ― 大きさ2つ / 太さ2つ / 文字色2つ / 角丸12px
+/* 決めごとは index.html と同じ ― 大きさ2つ / 太さ2つ / 文字色2つ / 角丸12px
    等幅書体だけは例外。機械の数字であることを示すために使う。 */
 :root{
   --paper:#f6f3ee; --card:#ffffff; --soft:#f2eee7;
@@ -14,7 +14,11 @@
   --deep:#33425c; --deepT:#eceff5;
   --leaf:#3f6b4d; --leafT:#e9f0ea;
   --brick:#8a4a3c; --brickT:#f7ece8;
-  --big:21px; --txt:15px; --r:12px;
+  --r:12px;
+  /* index.html と同じ目盛り。大きさは2つだけで、画面の幅で伸び縮みする。 */
+  --big:clamp(19px, 1.6vw + 14.5px, 31px);
+  --txt:clamp(15px, .35vw + 13.8px, 17px);
+  --pad:clamp(18px, 5vw, 72px);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 h1,h2,h3,h4{font-size:inherit;font-weight:inherit}  /* ブラウザ既定の大きさを入れさせない */
@@ -23,11 +27,15 @@ body{
   font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN",
     "Yu Gothic Medium","Noto Sans JP",sans-serif;
   font-size:var(--txt);font-weight:400;line-height:1.9;-webkit-font-smoothing:antialiased;
-  padding:84px 28px 120px;
+  padding:clamp(48px,8vw,100px) var(--pad) clamp(80px,10vw,140px);
+  word-break:auto-phrase;   /* 日本語を語の途中で切らない */
 }
-.wrap{max-width:860px;margin:0 auto}
+/* 読み物なので、端まで広げない。本文は読める一行の長さに留め、
+   計算の表と15人の並びだけが、この幅いっぱいを使う。 */
+.wrap{max-width:980px;margin:0 auto}
 h1{font-weight:600;letter-spacing:.34em;margin-bottom:10px}
-.ask{font-size:var(--big);font-weight:600;line-height:1.6;margin-bottom:16px}
+.ask{font-size:var(--big);font-weight:600;line-height:1.6;margin-bottom:16px;
+  text-wrap:balance}
 p{color:var(--ink2);margin-bottom:16px}
 p b{color:var(--ink);font-weight:600}
 p:last-child{margin-bottom:0}
@@ -128,10 +136,10 @@ select{background:var(--card);border:1px solid var(--line);color:var(--ink);bord
 .hon li{margin-bottom:8px}
 .hon li:last-child{margin-bottom:0}
 
-@media (max-width:760px){
-  body{padding:48px 18px 80px}
+@media (max-width:899px){
   .top{flex-direction:column;gap:20px}
   .check{text-align:left}
+  .sec > p{max-width:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -149,9 +157,7 @@ select{background:var(--card);border:1px solid var(--line);color:var(--ink);bord
 
 <div class="lede">
   このページは<b>本物の暗号で動いています。</b>
-  1024ビットの素数の上で計算し、社外の1人が持つ鍵でしか開きません。
-  説明を読むためのページではなく、<b>本当にそうなるのかを、その場で試すためのページ</b>です。
-  通信はしません。
+  1024ビットの素数の上で計算し、社外の1人が持つ鍵でしか開きません。説明を読むためのページではなく、<b>本当にそうなるのかを、その場で試すためのページ</b>です。通信はしません。
   <br><br>
   実際の仕組みでは、これを<b>役職ごとに1回ずつ</b>やります。ここでは1つぶんを見せています。
 </div>
@@ -181,8 +187,7 @@ select{background:var(--card);border:1px solid var(--line);color:var(--ink);bord
 <div class="sec">
   <div class="ask">15人が答える</div>
   <p>同じことを思っている人は「はい」、思っていない人は「いいえ」。
-    <b>思っていない人も必ず答えます。</b>答えない選択肢を作らないことが、この仕組みの要です。
-    下の四角を押すと切り替わります。</p>
+    <b>思っていない人も必ず答えます。</b>答えない選択肢を作らないことが、この仕組みの要です。下の四角を押すと切り替わります。</p>
   <div class="panel">
     <div class="vgrid" id="voters"></div>
     <div class="row2">
@@ -212,8 +217,7 @@ select{background:var(--card);border:1px solid var(--line);color:var(--ink);bord
 
 <div class="sec">
   <div class="ask">鍵を持つ人が開ける</div>
-  <p>開けられるのはこの1人だけです。私たちにも、会社にも開けられません。
-    これは約束ではなく、計算上そうなります。</p>
+  <p>開けられるのはこの1人だけです。私たちにも、会社にも開けられません。これは約束ではなく、計算上そうなります。</p>
   <div class="panel">
     <div class="open">
       <div class="who">社外の受け取り手<span id="openNote">答えを待っています</span></div>
@@ -234,8 +238,7 @@ select{background:var(--card);border:1px solid var(--line);color:var(--ink);bord
 
 <div class="sec">
   <div class="ask">私たちが数をいじっていないことを確かめる</div>
-  <p>答えた本人は、自分の答えが数に入っていることを確認できます。
-    開票を信じる根拠を、私たちへの信頼ではなく計算に置きます。</p>
+  <p>答えた本人は、自分の答えが数に入っていることを確認できます。開票を信じる根拠を、私たちへの信頼ではなく計算に置きます。</p>
   <div class="panel">
     <div class="pick">
       <select id="who"></select>
@@ -250,20 +253,15 @@ select{background:var(--card);border:1px solid var(--line);color:var(--ink);bord
   <div class="hon">
     <span class="hd">正直に書きます。</span>
     <ol>
-      <li><b>鍵を持つ1人は、正確な人数を知ります。</b>誰が答えたかは分かりません。
-        前は社外3人に割って「全員が手を組まないと分からない」形にしていましたが、
+      <li><b>鍵を持つ1人は、正確な人数を知ります。</b>誰が答えたかは分かりません。前は社外3人に割って「全員が手を組まないと分からない」形にしていましたが、
         <b>3人そろえるのが現実に難しく、1人に減らしました。</b>
         強さを落とした代わりに、動かせる会社が増えます。</li>
-      <li><b>その1人がいなくなったら、二度と開きません。</b>鍵は本人の端末にしかありません。
-        これは欠陥ではなく、そういう作りです。</li>
-      <li><b>会社が配った端末で開いたら終わりです。</b>画面を見られていたら暗号は何の役にも立ちません。
-        自分の端末で開くことを前提にしています。</li>
-      <li><b>全員が答えなくなったら成立しません。</b>答える人が減ると「答えた人＝はいと答えた人」に近づき、
-        誰が答えたか分かってしまいます。</li>
+      <li><b>その1人がいなくなったら、二度と開きません。</b>鍵は本人の端末にしかありません。これは欠陥ではなく、そういう作りです。</li>
+      <li><b>会社が配った端末で開いたら終わりです。</b>画面を見られていたら暗号は何の役にも立ちません。自分の端末で開くことを前提にしています。</li>
+      <li><b>全員が答えなくなったら成立しません。</b>答える人が減ると「答えた人＝はいと答えた人」に近づき、誰が答えたか分かってしまいます。</li>
       <li><b>私たちが悪意を持って中身を入れ替えれば、答えをそのまま抜けます。</b>
         これはこの作り方の根本的な弱点で、中身を全部公開することでしか薄められません。
-        <b>「私たちを信じなくていい」とは言えません。</b>言えるのは
-        「私たちが保存したものからは何も出てこない」までです。</li>
+        <b>「私たちを信じなくていい」とは言えません。</b>言えるのは「私たちが保存したものからは何も出てこない」までです。</li>
     </ol>
   </div>
 </div>
@@ -455,7 +453,7 @@ function drawRes(){
   const ok = S.tally >= NEED;
   r.className = 'res ' + (ok ? 'y' : 'n');
   r.innerHTML = `<div class="big">${ok ? '届きます' : '届きません'}</div>
-    <p>${ok ? 'この役職について、社外の受け取り手に届きます。役職ご本人には届きません。'
+    <p>${ok ? 'この役職について、会社の問い合わせフォームと株主の2か所に届きます。役職ご本人には届きません。'
             : '誰にも届きません。答えは期限とともに消えます。'}</p>`;
   $('only').style.display = '';
   $('only').innerHTML = `鍵を持つ1人だけが見る数 ― <b>${S.tally} / ${N}</b>（届くのは${NEED}人から）。
