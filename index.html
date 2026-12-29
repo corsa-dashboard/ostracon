@@ -470,7 +470,29 @@ V.mail = () => `
       .map(p=>`<div class="ln"><b>${esc(p.name)}</b>　${esc(p.role)}</div>`).join('')}
     <div class="ln" style="margin-top:12px">について、現場で働く人の3人に2人を超えました。</div>
   </div>
-  <div class="say">何人だったかは書きません。<b>${VOTERS}人の会社で「75%」と書けば、9人だと一瞬で逆算されるからです。</b></div>`;
+  <div class="say">何人だったかは書きません。<b>${VOTERS}人の会社で「75%」と書けば、9人だと一瞬で逆算されるからです。</b></div>
+  <div class="act end"><button class="btn" id="toAfter">そのあと、何が起きるのか</button></div>`;
+
+/* 届いただけでは会社は答えなくていい。答えさせる道が一つだけある。
+   「替えろ」は経営が決めることなので話し合いの対象外。
+   「この人の下でこうなっている」は働き方の話なので対象になる。
+   会社の形に関係なく効くので、合同会社でも同じように使える。 */
+V.after = () => `
+  <div class="ask">そのあと</div>
+  <div class="say lead">届いただけでは、会社は答えなくて済みます。
+    <b>答えさせる道が、ひとつだけあります。</b></div>
+  <div class="card">
+    <div class="v"><b>社外の組合に、ひとりが入る</b></div>
+    <div class="l">会社の外にある、ひとりでも入れる組合です。
+      働いている人が一人でも入っていれば、会社は話し合いを断れません。</div>
+  </div>
+  <div class="card">
+    <div class="v"><b>断れないのは、ここまで</b></div>
+    <div class="l">「この人を替えろ」は、話し合いの対象になりません。経営が決めることだからです。
+      「この人の下で、こうなっている」は対象になります。働き方の話だからです。</div>
+  </div>
+  <div class="say">名簿を出す必要はありません。<b>ただし、ひとりは名乗ることになります。</b></div>
+  <div class="say">だから、順番が大事です。<b>先に、十人いることを確かめる。</b>名乗るのは、そのあとです。</div>`;
 
 /* 法令違反 ― 署名の箱とは完全に別 */
 V.lawIntro = () => `
@@ -616,11 +638,22 @@ function hint(){
 
 /* ── 進み方 ─────────────────────────── */
 const BACK = { join:null, home:null, pick:'home', name:'pick', check:'home', done:null,
-               tally:'home', mail:'tally',
+               tally:'home', mail:'tally', after:'mail',
                lawIntro:'home', lawWhat:'lawIntro', lawRoute:'lawWhat', lawDraft:'lawRoute' };
 
+/* 書きやすいように折り返して書いたソースの改行が、そのまま字間の空白になって出る。
+   日本語に字間の空白は無いので落とす。両側が日本語のときだけ当たるので、
+   タグの < > や英数字のあいだの空白には触らない。
+   textarea の中だけは、書いたとおりの行が意味を持つので触らない。 */
+function tidy(html){
+  return html.split(/(<textarea[\s\S]*?<\/textarea>)/)
+    .map((s,i) => i % 2 ? s
+      : s.replace(/([^\x00-\x7F])[ \t]*\n[ \t]*([^\x00-\x7F])/g, '$1$2'))
+    .join('');
+}
+
 function render(){
-  $('view').innerHTML = V[S.screen]();
+  $('view').innerHTML = tidy(V[S.screen]());
   const b = BACK[S.screen];
   $('nav').innerHTML = b ? `<button class="back" data-go="${b}">もどる</button>` : '';
   if (S.screen === 'pick') buildDrum();
@@ -669,6 +702,7 @@ function wire(){
     if (t.id === 'send')    return go('done');
     if (t.id === 'toTally') return go('tally');
     if (t.id === 'toMail')  return go('mail');
+    if (t.id === 'toAfter') return go('after');
     if (t.id === 'close'){ reset(); return; }
     if (t.id === 'toLaw')   return go('lawIntro');
 
