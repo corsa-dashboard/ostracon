@@ -10,6 +10,8 @@
 
 **触れます → https://corsa-dashboard.github.io/bottomup/**
 
+スマホでもPCでも開けます。登録もインストールも要りません。
+
 ---
 
 ## いま何が本物で、何がまだ嘘か
