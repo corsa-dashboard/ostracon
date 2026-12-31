@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BOTTOM UP ― 誰も数を見られないまま数える</title>
+<title>OSTRACON ― 誰も数を見られないまま数える</title>
 <meta name="claude:search" content="誰も数を見られないまま数が数えられることを、その場で試せるページです。1024ビットの安全素数の上で指数ElGamalを計算し、15人の答えを暗号にして掛け合わせ、社外のひとりが持つ鍵でだけ開きます。鍵を作る、答える、サーバーに見えているものを見る、開ける、という順に自分で動かせます。守れないことも正直に並べてあります。暗号・電子投票・準同型暗号のデモです。">
 <style>
 /* 決めごとは index.html と同じ ― 大きさ2つ / 太さ2つ / 文字色2つ / 角丸12px
@@ -149,7 +149,7 @@ select{background:var(--card);border:1px solid var(--line);color:var(--ink);bord
 
 <div class="top">
   <div>
-    <h1>BOTTOM UP</h1>
+    <h1>OSTRACON</h1>
     <p style="margin:0">誰も数を見られないまま数える</p>
   </div>
   <div class="check" id="check">確かめています…</div>
@@ -352,7 +352,7 @@ function selfCheck(){
     ['pは2q+1になっている', P === 2n*Q + 1n],
     ['pは1024ビットある',   P.toString(2).length === 1024],
     ['gの位数はqである',    modPow(G,Q,P) === 1n && G !== 1n],
-    ['SHA-256が規格どおり', sha256('BOTTOM UP') === 'eb9cff2c2c4fea5eab3d1cc45105a47b76a1a5a1c860690d86ace20c5329934d']
+    ['SHA-256が規格どおり', sha256('OSTRACON') === 'd7b1551f47fb697ec576f3783d9763bb1a7332f984899a8246415e068049faff']
   ];
   $('check').innerHTML = t.map(([s,ok]) =>
     `<span class="${ok?'y':'n'}">${ok?'✓':'✕'}</span> ${s}`).join('<br>');
