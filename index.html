@@ -43,8 +43,19 @@ body{
 .open .t{color:var(--ink2);line-height:1.95}
 .open .gap{height:30px}
 .open .rule{width:40px;height:1px;background:var(--line);margin:0 0 40px}
-.open .sig{font-weight:600;letter-spacing:.2em}
-.open .sig span{display:block;font-weight:400;letter-spacing:0;color:var(--ink2)}
+/* 名前の字そのものが、地面の下から出てくる。
+   床の線より下は見えない（overflow:hidden）。字は床下に沈んだ位置から始まり、
+   左から順に上がってくる。製品が言っていることを、字がそのままやる。 */
+.open .sig{font-size:var(--big);font-weight:600;line-height:1.3}
+.open .sig .w{display:inline-block;overflow:hidden;position:relative;
+  padding-bottom:.2em;letter-spacing:.38em}
+.open .sig .w::after{content:"";position:absolute;left:0;bottom:0;height:1px;
+  width:0;background:var(--ink);transition:width 1.4s var(--ease) .1s}
+.open .sig .w i{display:inline-block;font-style:normal;
+  transform:translateY(115%);transition:transform 1.05s var(--ease)}
+.open .sig .w i:last-child{margin-right:-.38em}
+.open .sig .sub{display:block;font-size:var(--txt);font-weight:400;letter-spacing:0;
+  color:var(--ink2);margin-top:1.1em}
 
 /* 一拍ずつ、下から上へ。製品の名前と同じ向きに動かす。 */
 .beat{padding:clamp(72px,10vh,132px) 0}
@@ -58,9 +69,21 @@ body{
 .beat.in>*:nth-child(4){transition-delay:.42s}
 .beat .rule{width:0;transition:width .9s var(--ease),opacity .9s var(--ease)}
 .beat.in .rule{width:40px}
-/* 字が寄ってくる。ここだけは他と違う速さで来る。 */
-.beat.mark .sig{letter-spacing:.72em;transition:opacity 1.5s var(--ease),transform 1.5s var(--ease),letter-spacing 1.5s var(--ease)}
-.beat.mark.in .sig{letter-spacing:.2em}
+/* 名前のところだけは、かたまりごと動かさない。
+   床の線が左から引かれ、そのあと字が一つずつ、床の下から上がってくる。 */
+.beat.mark .sig{opacity:1;transform:none;transition:none}
+.beat.mark .sig .sub{opacity:0;transition:opacity 1s var(--ease) .95s}
+.beat.mark.in .sig .sub{opacity:1}
+.beat.mark.in .sig .w::after{width:100%}
+.beat.mark.in .sig .w i{transform:none}
+.beat.mark .sig .w i:nth-child(1){transition-delay:.20s}
+.beat.mark .sig .w i:nth-child(2){transition-delay:.27s}
+.beat.mark .sig .w i:nth-child(3){transition-delay:.34s}
+.beat.mark .sig .w i:nth-child(4){transition-delay:.41s}
+.beat.mark .sig .w i:nth-child(5){transition-delay:.48s}
+.beat.mark .sig .w i:nth-child(6){transition-delay:.55s}
+.beat.mark .sig .w i:nth-child(7){transition-delay:.62s}
+.beat.mark .sig .w i:nth-child(8){transition-delay:.69s}
 
 /* 下に続いていることを、言葉を使わずに言う */
 .down{margin-top:56px;height:44px}
@@ -75,7 +98,9 @@ body{
 @media (prefers-reduced-motion:reduce){
   .beat>*{opacity:1;transform:none;transition:none}
   .beat .rule{width:40px;transition:none}
-  .beat.mark .sig{letter-spacing:.2em;transition:none}
+  .open .sig .w i{transform:none;transition:none}
+  .open .sig .w::after{width:100%;transition:none}
+  .beat.mark .sig .sub{opacity:1;transition:none}
   .down i{animation:none}
 }
 
@@ -276,7 +301,7 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:var(--deep)}
     </div>
 
     <div class="beat mark">
-      <div class="sig">OSTRACON<span>下から、上へ</span></div>
+      <div class="sig"><span class="w" role="img" aria-label="OSTRACON"><i>O</i><i>S</i><i>T</i><i>R</i><i>A</i><i>C</i><i>O</i><i>N</i></span><span class="sub">下から、上へ</span></div>
     </div>
 
   </div>
