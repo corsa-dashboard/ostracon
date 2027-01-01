@@ -150,7 +150,8 @@ body{
 .ask,.open .b,.fin .m{text-wrap:balance}
 .ask{font-size:var(--big);font-weight:600;line-height:1.6;margin-bottom:10px}
 .say{color:var(--ink2);margin-bottom:16px}
-.say b{color:var(--ink);font-weight:600}
+b,strong{font-weight:600}
+.say b,.cap b{color:var(--ink)}
 .say.lead{margin-bottom:20px}
 
 /* 押すところ */
@@ -208,11 +209,21 @@ body{
 .none{color:var(--ink2);padding:14px 0 18px}
 
 /* 入れる */
-input[type=text],textarea{width:100%;background:var(--card);border:1px solid var(--line);
+input,textarea{width:100%;background:var(--card);border:1px solid var(--line);
   color:var(--ink);border-radius:var(--r);padding:14px;font:inherit;margin-bottom:10px}
 textarea{line-height:1.8;resize:none}
-input[type=text]:focus,textarea:focus{outline:none;border-color:var(--deep)}
+input:focus,textarea:focus{outline:none;border-color:var(--deep)}
+/* 合言葉は打っている最中から合言葉の形に見せる。小文字で打っても大文字で出る。 */
+#cd{text-transform:uppercase;letter-spacing:.12em}
+#cd::placeholder{letter-spacing:.12em}
+/* 人数は数字だけ。上下の矢印は押すものではないので出さない。 */
+#sz{-moz-appearance:textfield}
+#sz::-webkit-outer-spin-button,#sz::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .cap{color:var(--ink2);margin-bottom:16px}
+/* 合言葉そのもの。ここだけは大きく、声に出して読める形で置く。
+   本文の2種類とは別枠で、冒頭と末尾のロゴと同じ枠を借りる。 */
+.code{font-size:var(--mark);font-weight:600;letter-spacing:.14em;
+  margin:4px 0 22px;user-select:all;-webkit-user-select:all}
 
 /* 確かめる */
 .card{background:var(--soft);border-radius:var(--r);padding:16px;margin-bottom:16px}
@@ -382,22 +393,43 @@ const CAT = [
 ];
 
 const ROW = 44;
-const VOTERS = 15;
-const NEED = 10;   /* 15人の3人に2人 */
+/* 会社は合言葉でわける。名前もメールも会社名も聞かない。
+   会社が管理している経路（会社のメール、会社のアカウント）を一切通らないのが肝で、
+   通した瞬間に「誰が参加したか」が会社の手元に残ってしまう。 */
+const ROOM = (() => { try {
+  return { code: localStorage.getItem('bu.code') || '',
+           size: +localStorage.getItem('bu.size') || 0 };
+} catch(e){ return { code:'', size:0 }; } })();
 
-/* 会社は打たせない。メールの @ より後ろだけで決める。
-   打たせると同じ会社が表記違いで割れて、別々の会社として数えられる。 */
-const DOM = (() => { try { return localStorage.getItem('bu.dom') || ''; } catch(e){ return ''; } })();
+/* 声に出して渡せるように、子音と母音を交互に置く。
+   O と 0、I と 1、L と I のように見間違える字は使わない。 */
+function newCode(){
+  const C = 'BCDFGHJKMNPRSTVWXYZ', V = 'AEU';
+  let w = '';
+  for (let i = 0; i < 5; i++){ const a = i % 2 ? V : C; w += a[Math.floor(Math.random()*a.length)]; }
+  return w + '-' + (Math.floor(Math.random()*90) + 10);
+}
+/* 打ち方の揺れ（小文字・ハイフンなし・空白）は直してから受ける */
+function codeOf(v){
+  const m = String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').match(/^([A-Z]{5})([0-9]{2})$/);
+  return m ? m[1] + '-' + m[2] : '';
+}
+/* 人数は最初のひとりが申告する。していなければ 15人として見せる。 */
+const voters = () => S.size || 15;
+const need   = () => Math.ceil(voters() * 2 / 3);
+const someDefault = () => Math.round(voters() * 0.73);
 
 const S = {
-  screen: DOM ? 'home' : 'join',
-  dom: DOM,
-  mail:'',
+  screen: ROOM.code ? 'home' : 'join',
+  code: ROOM.code,
+  size: ROOM.size,
+  typed:'',                 /* 入力中の合言葉 */
+  sizeDraft:'',
   picks:[],                 /* [{role, name}] */
   g:0, r:0,                 /* ぐるぐるの位置 */
   pickFor:'vote',           /* vote | law */
   pending:null, draft:'',
-  others:11,
+  others:11,   /* 立ち上げ時に申告人数から置きなおす */
   lawTarget:null, lawWhat:'', lawWhen:'', lawProof:null
 };
 
@@ -406,26 +438,49 @@ const esc = s => String(s).replace(/[&<>"]/g, c =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 名前は書き方の揺れを落としてから比べる */
 const norm = s => s.replace(/[\s\u3000]+/g,'');
-/* 打ち間違いを会社の違いにしないため、小文字に揃えてから @ の後ろを取る */
-function domOf(v){
-  const m = String(v||'').trim().toLowerCase().match(/^[^@\s]+@([a-z0-9][a-z0-9.-]*\.[a-z]{2,})$/);
-  return m ? m[1] : '';
-}
 
 const V = {};
 
 V.join = () => `
-  <div class="ask">会社のメールアドレス</div>
-  <div class="say lead">同じ会社の人が集まってはじめて成立します。
-    <b>@ より後ろで会社を見分けます。</b></div>
-  <input type="email" id="em" value="${esc(S.mail)}" placeholder="yamada@example.co.jp"
-    autocomplete="off" spellcheck="false">
-  <div class="cap">@ より前は保存しません。この端末に残るのは
-    <b>@ より後ろだけ</b>です。誰が使っているかは私たちにも分かりません。</div>
+  <div class="ask">合言葉を入れてください</div>
+  <div class="say lead">社内の誰かから渡されているはずです。
+    <b>アルファベット5文字と数字2桁</b>です。</div>
+  <input id="cd" value="${esc(S.typed)}" placeholder="KERAM-98" maxlength="12"
+    autocomplete="off" spellcheck="false" autocapitalize="characters">
+  <div class="cap">名前も、メールアドレスも、会社名も聞きません。
+    <b>この端末に残るのは合言葉だけ</b>です。</div>
   <div class="act end">
-    <button class="btn p" id="join" ${domOf(S.mail)?'':'disabled'}>
-      ${domOf(S.mail) ? `${esc(domOf(S.mail))} ではじめる` : 'はじめる'}</button>
+    <button class="btn p" id="join" ${codeOf(S.typed)?'':'disabled'}>はじめる</button>
+    <button class="sub" id="toMake">まだ誰も使っていない会社ではじめる</button>
   </div>`;
+
+/* 最初のひとりだけが通る道。ここがいちばん親切でないといけない。 */
+V.make = () => `
+  <div class="ask">何人の会社ですか</div>
+  <div class="say lead">現場で働く人の数です。
+    <b>任せたくないと思われる側は、入れません。</b></div>
+  <input id="sz" type="number" min="2" max="500" value="${esc(S.sizeDraft)}" placeholder="15"
+    autocomplete="off" inputmode="numeric">
+  <div class="cap">3人に2人を超えたかどうかを数えるのに要ります。
+    おおよそでかまいません。</div>
+  <div class="act end">
+    <button class="btn p" id="make" ${(+S.sizeDraft >= 2) ? '' : 'disabled'}>合言葉をつくる</button>
+  </div>`;
+
+V.made = () => `
+  <div class="ask">できました</div>
+  <div class="code">${esc(S.code)}</div>
+  <div class="say lead">これを社内に配ってください。
+    <b>渡した人の数だけ、この道具は働きます。</b></div>
+  <div class="card">
+    <div class="l">渡していい方法</div>
+    <div class="v">紙に書く　口で伝える　会社と関係のない連絡先に送る</div>
+    <div class="l" style="margin-top:16px">渡さない方がいい方法</div>
+    <div class="v">会社のメール　社内チャット　共有フォルダ</div>
+  </div>
+  <div class="say">会社が持っているところを通すと、<b>配ったことも受け取ったことも記録に残ります。</b></div>
+  <div class="say">${voters()}人と申告しました。<b>${need()}人が同じ人を選んだとき、外に届きます。</b></div>
+  <div class="act end"><button class="btn p" id="enter">この合言葉ではじめる</button></div>`;
 
 V.home = () => {
   const n = S.picks.length;
@@ -476,7 +531,7 @@ V.check = () => {
     </div>`
     : `<div class="card"><div class="v"><b>ありません</b></div>
        <div class="l">「いない」として出します</div></div>`}
-  <div class="org">${esc(S.dom)} として出します<button class="lnk" id="redo">変える</button></div>
+  <div class="org">${esc(S.code)} の部屋として出します<button class="lnk" id="redo">変える</button></div>
   <div class="say">誰が何を出したかは会社にも私たちにも分かりません。</div>
   <div class="say">理由は聞きません。<b>理由を書かせると書き方で誰か分かってしまうからです。</b></div>
   <div class="act">
@@ -498,15 +553,15 @@ V.done = () => `
 
 V.tally = () => {
   const rows = S.picks.length ? S.picks : [{role:'代表取締役社長', name:'（例）山田 太郎'}];
-  const ok = S.others >= NEED;
+  const ok = S.others >= need();
   return `
   <div class="ask">どうなったら届くのか</div>
   <div class="say">同じ人を選んだ人が<b>3人に2人を超えたとき</b>だけ外に届きます。
-    ${VOTERS}人の会社なら${NEED}人です。</div>
-  <div class="say" style="margin-bottom:6px">同じことを思っていた人　<b>${S.others}</b> / ${VOTERS}</div>
-  <div class="gauge"><i class="${ok?'y':''}" style="width:${S.others/VOTERS*100}%"></i></div>
+    ${voters()}人の会社なら${need()}人です。</div>
+  <div class="say" style="margin-bottom:6px">同じことを思っていた人　<b>${S.others}</b> / ${voters()}</div>
+  <div class="gauge"><i class="${ok?'y':''}" style="width:${S.others/voters()*100}%"></i></div>
   <div class="num">
-    ${[4,9,10,13].map(n=>`<button data-n="${n}" class="${S.others===n?'on':''}">${n}人</button>`).join('')}
+    ${[...new Set([Math.round(voters()*.27), need()-1, need(), Math.round(voters()*.87)])].sort((a,b)=>a-b).map(n=>`<button data-n="${n}" class="${S.others===n?'on':''}">${n}人</button>`).join('')}
   </div>
   <div class="res">
     ${rows.map(p=>`<div class="r">
@@ -542,12 +597,11 @@ V.mail = () => `
   <div class="say">同じ日に両方へ送ります。<b>要求は一行も書きません。</b>事実だけを置きます。</div>
   <div class="ask" style="margin-top:30px">届く文面</div>
   <div class="mail">
-    <div class="ln" style="color:var(--ink2);margin-bottom:8px">${esc(S.dom)}</div>
     ${(S.picks.length?S.picks:[{role:'代表取締役社長',name:'（例）山田 太郎'}])
       .map(p=>`<div class="ln"><b>${esc(p.name)}</b>　${esc(p.role)}</div>`).join('')}
     <div class="ln" style="margin-top:12px">について現場で働く人の3人に2人を超えました。</div>
   </div>
-  <div class="say">何人だったかは書きません。<b>${VOTERS}人の会社で「75%」と書けば9人だと一瞬で逆算されるからです。</b></div>
+  <div class="say">何人だったかは書きません。<b>${voters()}人の会社で「75%」と書けば${Math.round(voters()*.75)}人だと一瞬で逆算されるからです。</b></div>
   <div class="act end"><button class="btn" id="toAfter">そのあと何が起きるのか</button></div>`;
 
 /* 届いただけでは会社は答えなくていい。答えさせる道が一つだけある。
@@ -569,7 +623,7 @@ V.after = () => `
       「この人の下でこうなっている」は対象になります。働き方の話だからです。</div>
   </div>
   <div class="say">名簿を出す必要はありません。<b>ただしひとりは名乗ることになります。</b></div>
-  <div class="say">だから順番が大事です。<b>先に十人いることを確かめる。</b>名乗るのはそのあとです。</div>`;
+  <div class="say">だから順番が大事です。<b>先に${need()}人いることを確かめる。</b>名乗るのはそのあとです。</div>`;
 
 /* 法令違反 ― 署名の箱とは完全に別 */
 V.lawIntro = () => `
@@ -714,7 +768,7 @@ function hint(){
 }
 
 /* ── 進み方 ─────────────────────────── */
-const BACK = { join:null, home:null, pick:'home', name:'pick', check:'home', done:null,
+const BACK = { join:null, make:'join', made:null, home:null, pick:'home', name:'pick', check:'home', done:null,
                tally:'home', mail:'tally', after:'mail',
                lawIntro:'home', lawWhat:'lawIntro', lawRoute:'lawWhat', lawDraft:'lawRoute' };
 
@@ -735,7 +789,8 @@ function render(){
   $('nav').innerHTML = b ? `<button class="back" data-go="${b}">もどる</button>` : '';
   if (S.screen === 'pick') buildDrum();
   if (S.screen === 'name'){ const n = $('nm'); if (n) n.focus(); }
-  if (S.screen === 'join'){ const n = $('em'); if (n) n.focus(); }
+  if (S.screen === 'join'){ const n = $('cd'); if (n) n.focus(); }
+  if (S.screen === 'make'){ const n = $('sz'); if (n) n.focus(); }
 }
 /* 画面を替えたら端末の中だけを先頭に戻す。ページごと飛ばすと端末が視界から消える。 */
 function go(s){ S.screen = s; render(); $('view').scrollTop = 0; }
@@ -753,14 +808,25 @@ function wire(){
       S.pending = p.role; S.draft = p.name; S.picks.splice(i,1); return go('name'); }
 
     if (t.id === 'join'){
-      const d = domOf(S.mail); if (!d) return;
-      S.dom = d; S.mail = '';                       /* @ より前は持たない */
-      try { localStorage.setItem('bu.dom', d); } catch(e){}
+      const c = codeOf(S.typed); if (!c) return;
+      S.code = c; S.typed = '';
+      S.others = someDefault();
+      try { localStorage.setItem('bu.code', c); } catch(e){}
       return go('home');
     }
+    if (t.id === 'toMake'){ S.sizeDraft=''; return go('make'); }
+    if (t.id === 'make'){
+      const n = +S.sizeDraft; if (!(n >= 2)) return;
+      S.size = n; S.code = newCode(); S.others = someDefault();
+      try { localStorage.setItem('bu.code', S.code);
+            localStorage.setItem('bu.size', String(n)); } catch(e){}
+      return go('made');
+    }
+    if (t.id === 'enter') return go('home');
     if (t.id === 'redo'){
-      S.dom=''; S.mail='';
-      try { localStorage.removeItem('bu.dom'); } catch(e){}
+      S.code=''; S.size=0; S.typed=''; S.sizeDraft='';
+      try { localStorage.removeItem('bu.code');
+            localStorage.removeItem('bu.size'); } catch(e){}
       return go('join');
     }
     if (t.id === 'toPick'){ S.pickFor='vote'; return go('pick'); }
@@ -801,13 +867,8 @@ function wire(){
   phone.oninput = e => {
     const t = e.target;
     if (t.id === 'nm'){ S.draft = t.value; $('addPick').disabled = !norm(t.value); return; }
-    if (t.id === 'em'){
-      S.mail = t.value;
-      const d = domOf(t.value), b = $('join');
-      b.disabled = !d;
-      b.textContent = d ? `${d} ではじめる` : 'はじめる';
-      return;
-    }
+    if (t.id === 'cd'){ S.typed = t.value; $('join').disabled = !codeOf(t.value); return; }
+    if (t.id === 'sz'){ S.sizeDraft = t.value; $('make').disabled = !(+t.value >= 2); return; }
     if (t.id === 'w1'){ S.lawWhen = t.value; return; }
     if (t.id === 'w2'){ S.lawWhat = t.value;
       $('toRoute').disabled = !(t.value.trim() && S.lawProof); return; }
@@ -824,7 +885,7 @@ function wire(){
 
 function reset(){
   S.screen='home'; S.picks=[]; S.g=0; S.r=0; S.pickFor='vote';
-  S.pending=null; S.draft=''; S.others=11;
+  S.pending=null; S.draft=''; S.others=someDefault();
   S.lawTarget=null; S.lawWhat=''; S.lawWhen=''; S.lawProof=null;
   render(); $('view').scrollTop = 0;
 }
