@@ -213,9 +213,6 @@ input,textarea{width:100%;background:var(--card);border:1px solid var(--line);
   color:var(--ink);border-radius:var(--r);padding:14px;font:inherit;margin-bottom:10px}
 textarea{line-height:1.8;resize:none}
 input:focus,textarea:focus{outline:none;border-color:var(--deep)}
-/* 合言葉は打っている最中から合言葉の形に見せる。小文字で打っても大文字で出る。 */
-#cd{text-transform:uppercase;letter-spacing:.12em}
-#cd::placeholder{letter-spacing:.12em}
 /* 人数は数字だけ。上下の矢印は押すものではないので出さない。 */
 #sz{-moz-appearance:textfield}
 #sz::-webkit-outer-spin-button,#sz::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -226,10 +223,13 @@ input:focus,textarea:focus{outline:none;border-color:var(--deep)}
 .step:last-of-type{border-bottom:1px solid var(--line)}
 .step>b{color:var(--ink2);flex:none}
 .step i{display:block;font-style:normal;color:var(--ink2);margin-top:5px}
-/* 合言葉そのもの。ここだけは大きく、声に出して読める形で置く。
-   本文の2種類とは別枠で、冒頭と末尾のロゴと同じ枠を借りる。 */
-.code{font-size:var(--mark);font-weight:600;letter-spacing:.14em;
-  margin:4px 0 22px;user-select:all;-webkit-user-select:all}
+/* 一枚の画面に二つ聞くので、二つ目の見出しは上に間を取る。 */
+.ask.sub2{margin-top:34px}
+/* 先月と同じで出すボタン。名前が主で、説明はその下に小さく添える。 */
+.btn.tall{height:auto;padding:18px;display:block;text-align:left}
+.btn.tall .who{display:block}
+.btn.tall .who span{display:block;font-weight:400;opacity:.72;margin-top:3px}
+.btn.tall i{display:block;font-style:normal;font-weight:400;opacity:.72;margin-top:10px}
 
 /* 確かめる */
 .card{background:var(--soft);border-radius:var(--r);padding:16px;margin-bottom:16px}
@@ -399,38 +399,62 @@ const CAT = [
 ];
 
 const ROW = 44;
-/* 会社は合言葉でわける。名前もメールも会社名も聞かない。
-   会社が管理している経路（会社のメール、会社のアカウント）を一切通らないのが肝で、
-   通した瞬間に「誰が参加したか」が会社の手元に残ってしまう。 */
-const ROOM = (() => { try {
-  return { code: localStorage.getItem('bu.code') || '',
-           size: +localStorage.getItem('bu.size') || 0 };
-} catch(e){ return { code:'', size:0 }; } })();
+/* 会社のメールも会社のアカウントも通らない。通した瞬間に
+   「誰が参加したか」が会社の手元に残ってしまう。だから会社は打ってもらい、
+   書き方のゆれはこちらで落とす。 */
+const SAVE = (() => { try { return {
+  firm: localStorage.getItem('bu.firm') || '',
+  shown: localStorage.getItem('bu.shown') || '',
+  size: +localStorage.getItem('bu.size') || 0,
+  last: JSON.parse(localStorage.getItem('bu.last') || 'null'),
+  month: localStorage.getItem('bu.month') || ''
+}; } catch(e){ return { firm:'', shown:'', size:0, last:null, month:'' }; } })();
 
-/* 声に出して渡せるように、子音と母音を交互に置く。
-   O と 0、I と 1、L と I のように見間違える字は使わない。 */
-function newCode(){
-  const C = 'BCDFGHJKMNPRSTVWXYZ', V = 'AEU';
-  let w = '';
-  for (let i = 0; i < 5; i++){ const a = i % 2 ? V : C; w += a[Math.floor(Math.random()*a.length)]; }
-  return w + '-' + (Math.floor(Math.random()*90) + 10);
+/* 会社の書き方のゆれを落として、同じ会社を同じ鍵にまとめる。
+   ここが割れると、十人が書いても三つに分かれて届かない。製品の心臓。
+   いずれ法人番号の一覧から選ばせる形にする。そのとき画面は変えずに済む。 */
+function firmOf(v){
+  let t = String(v||'')
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .normalize('NFKC').toLowerCase();
+  /* 会社の種類を表す語は、付ける人と付けない人がいるので全部落とす */
+  t = t.replace(/株式会社|有限会社|合同会社|合資会社|合名会社|一般社団法人|一般財団法人|公益社団法人|公益財団法人|医療法人|学校法人|宗教法人|特定非営利活動法人|\(株\)|\(有\)|\(同\)|㈱|㈲|co\.,?\s*ltd\.?|corporation|corp\.?|inc\.?|llc\.?|k\.k\.?/g, '');
+  /* 区切りとして打たれるだけの字を落とす */
+  t = t.replace(/[\s\u3000・･\-ー‐–—_,，.．'"’”「」『』【】\[\]（）()]/g, '');
+  /* ひらがなはカタカナに寄せる。「みらい商事」と「ミライ商事」を割らない。 */
+  t = t.replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  return t;
 }
-/* 打ち方の揺れ（小文字・ハイフンなし・空白）は直してから受ける */
-function codeOf(v){
-  const m = String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').match(/^([A-Z]{5})([0-9]{2})$/);
-  return m ? m[1] + '-' + m[2] : '';
+/* 端末に残すのはこれだけ。誰が出したかの手がかりは何も置かない。 */
+function save(){
+  try {
+    localStorage.setItem('bu.firm',  S.firm);
+    localStorage.setItem('bu.shown', S.shown);
+    localStorage.setItem('bu.size',  String(S.size));
+    if (S.last) localStorage.setItem('bu.last', JSON.stringify(S.last));
+    if (S.month) localStorage.setItem('bu.month', S.month);
+  } catch(e){}
 }
-/* 人数は最初のひとりが申告する。していなければ 15人として見せる。 */
+/* 今月をあらわす文字。月が変わったら、また聞く。 */
+const thisMonth = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1); };
+
+/* 十人を下回ると、暗号の強さと関係なく結果そのものが名簿になる。
+   5人の会社なら必要なのは4人で、選ばなかった一人の見当がつけば残り全員が割れる。 */
+const MIN = 10;
+/* 人数は全員が答える。いまは自分の答えだけを持つ。
+   サーバーが建ったら、全員の答えの真ん中の値に置きかわる。 */
 const voters = () => S.size || 15;
 const need   = () => Math.ceil(voters() * 2 / 3);
 const someDefault = () => Math.round(voters() * 0.73);
 
 const S = {
-  screen: ROOM.code ? 'home' : 'how',
-  code: ROOM.code,
-  size: ROOM.size,
-  typed:'',                 /* 入力中の合言葉 */
-  sizeDraft:'',
+  screen: SAVE.firm ? 'home' : 'how',
+  firm: SAVE.firm,          /* まとめる鍵。ゆれを落としたあとの形 */
+  shown: SAVE.shown,        /* 本人が打ったままの見た目 */
+  size: SAVE.size,
+  last: SAVE.last,          /* 先月出したもの */
+  month: SAVE.month,        /* 最後に出した月 */
+  typed:'', sizeDraft:'',
   picks:[],                 /* [{role, name}] */
   g:0, r:0,                 /* ぐるぐるの位置 */
   pickFor:'vote',           /* vote | law */
@@ -458,49 +482,43 @@ V.how = () => `
     <i>会社と株主に名前だけ届く</i></span></div>
   <div class="act end"><button class="btn p" id="toJoin">はじめる</button></div>`;
 
-V.join = () => `
-  <div class="ask">合言葉を入れてください</div>
-  <div class="say lead">社内の誰かから渡されているはずです。
-    同じ会社の人だけで数えるための<b>アルファベット5文字と数字2桁</b>です。</div>
-  <input id="cd" value="${esc(S.typed)}" placeholder="KERAM-98" maxlength="12"
-    autocomplete="off" spellcheck="false" autocapitalize="characters">
-  <div class="cap">会社のメールは使いません。<b>使うと会社に記録が残ります。</b>
-    名前もメールアドレスも会社名も聞きません。</div>
-  <div class="act end">
-    <button class="btn p" id="join" ${codeOf(S.typed)?'':'disabled'}>はじめる</button>
-    <button class="sub" id="toMake">まだ誰も使っていない会社ではじめる</button>
-  </div>`;
+V.setup = () => `
+  <div class="ask">どこの会社の話ですか</div>
+  <div class="say lead">同じ会社の人が集まってはじめて成立します。
+    <b>書き方は気にしなくてかまいません。</b></div>
+  <input id="fm" value="${esc(S.typed)}" placeholder="株式会社ミライ商事" maxlength="60"
+    autocomplete="off" spellcheck="false">
+  <div class="cap" id="same" ${firmOf(S.typed)?'':'hidden'}>「株式会社ミライ商事」も「みらい商事」も
+    <b>同じ会社として数えます。</b></div>
 
-/* 最初のひとりだけが通る道。ここがいちばん親切でないといけない。 */
-V.make = () => `
-  <div class="ask">何人の会社ですか</div>
-  <div class="say lead">現場で働く人の数です。
-    <b>任せたくないと思われる側は入れません。</b></div>
-  <input id="sz" type="number" min="2" max="500" value="${esc(S.sizeDraft)}" placeholder="15"
+  <div class="ask sub2">何人いますか</div>
+  <div class="say">現場で働く人の数です。<b>任せたくないと思われる側は入れません。</b></div>
+  <input id="sz" type="number" min="10" max="500" value="${esc(S.sizeDraft)}" placeholder="15"
     autocomplete="off" inputmode="numeric">
-  <div class="cap">3人に2人を超えたかどうかを数えるのに要ります。
-    おおよそでかまいません。</div>
-  <div class="act end">
-    <button class="btn p" id="make" ${(+S.sizeDraft >= 2) ? '' : 'disabled'}>合言葉をつくる</button>
-  </div>`;
+  <div class="cap">3人に2人を超えたかどうかを数えるのに要ります。おおよそでかまいません。</div>
+  <div class="cap" id="few" hidden>十人に満たない会社では使えません。
+    <b>人数が少ないと結果そのものから誰が出したか絞られます。</b></div>
 
-V.made = () => `
-  <div class="ask">できました</div>
-  <div class="code">${esc(S.code)}</div>
-  <div class="say lead">これを社内に配ってください。
-    <b>渡した人の数だけこの道具は働きます。</b></div>
-  <div class="card">
-    <div class="l">渡していい方法</div>
-    <div class="v">紙に書く　口で伝える　会社と関係のない連絡先に送る</div>
-    <div class="l" style="margin-top:16px">渡さない方がいい方法</div>
-    <div class="v">会社のメール　社内チャット　共有フォルダ</div>
-  </div>
-  <div class="say">会社が持っているところを通すと<b>配ったことも受け取ったことも記録に残ります。</b></div>
-  <div class="say">${voters()}人と申告しました。<b>${need()}人が同じ人を選んだとき外に届きます。</b></div>
-  <div class="act end"><button class="btn p" id="enter">この合言葉ではじめる</button></div>`;
+  <div class="act end">
+    <button class="btn p" id="go" ${(firmOf(S.typed) && +S.sizeDraft >= MIN)?'':'disabled'}>はじめる</button>
+  </div>`;
 
 V.home = () => {
   const n = S.picks.length;
+  /* 先月と同じ月にまた来たのでなく、先月出したものがあるなら、まず一タップで済ませる。
+     ほとんどの月は何も変わらない。変わらない月に三つ選ばせるのは、出さない理由を作るだけ。 */
+  if (S.last && !n && S.month !== thisMonth()) return `
+  <div class="ask">今月はどうしますか</div>
+  <div class="say lead">先月はこの人を出しました。
+    <b>変わっていなければ、そのまま出せます。</b></div>
+  <button class="btn p tall" id="again">
+    <span class="who">${esc(S.last.name)}<span>${esc(S.last.role)}</span></span>
+    <i>先月と同じで出す</i></button>
+  <div class="act">
+    <button class="btn" id="none">いまはいません</button>
+    <button class="sub" id="toPick">ほかの人を選ぶ</button>
+  </div>`;
+
   return `
   <div class="ask">会社を任せたくない人はいますか</div>
   <div class="say lead"><b>答えたこと自体は何の手がかりにもなりません。</b></div>
@@ -548,7 +566,7 @@ V.check = () => {
     </div>`
     : `<div class="card"><div class="v"><b>ありません</b></div>
        <div class="l">「いない」として出します</div></div>`}
-  <div class="org">${esc(S.code)} の部屋として出します<button class="lnk" id="redo">変える</button></div>
+  <div class="org">${esc(S.shown)} として出します<button class="lnk" id="redo">変える</button></div>
   <div class="say">誰が何を出したかは会社にも私たちにも分かりません。</div>
   <div class="say">理由は聞きません。<b>理由を書かせると書き方で誰か分かってしまうからです。</b></div>
   <div class="act">
@@ -785,7 +803,7 @@ function hint(){
 }
 
 /* ── 進み方 ─────────────────────────── */
-const BACK = { how:null, join:'how', make:'join', made:null, home:null, pick:'home', name:'pick', check:'home', done:null,
+const BACK = { how:null, setup:'how', home:null, pick:'home', name:'pick', check:'home', done:null,
                tally:'home', mail:'tally', after:'mail',
                lawIntro:'home', lawWhat:'lawIntro', lawRoute:'lawWhat', lawDraft:'lawRoute' };
 
@@ -806,8 +824,7 @@ function render(){
   $('nav').innerHTML = b ? `<button class="back" data-go="${b}">もどる</button>` : '';
   if (S.screen === 'pick') buildDrum();
   if (S.screen === 'name'){ const n = $('nm'); if (n) n.focus(); }
-  if (S.screen === 'join'){ const n = $('cd'); if (n) n.focus(); }
-  if (S.screen === 'make'){ const n = $('sz'); if (n) n.focus(); }
+  if (S.screen === 'setup'){ const n = $('fm'); if (n) n.focus(); }
 }
 /* 画面を替えたら端末の中だけを先頭に戻す。ページごと飛ばすと端末が視界から消える。 */
 function go(s){ S.screen = s; render(); $('view').scrollTop = 0; }
@@ -824,28 +841,21 @@ function wire(){
     if (o){ const i = +o.dataset.open, p = S.picks[i];
       S.pending = p.role; S.draft = p.name; S.picks.splice(i,1); return go('name'); }
 
-    if (t.id === 'join'){
-      const c = codeOf(S.typed); if (!c) return;
-      S.code = c; S.typed = '';
-      S.others = someDefault();
-      try { localStorage.setItem('bu.code', c); } catch(e){}
+    if (t.id === 'toJoin') return go('setup');
+    if (t.id === 'go'){
+      const f = firmOf(S.typed), n = +S.sizeDraft;
+      if (!f || !(n >= MIN)) return;
+      S.firm = f; S.shown = S.typed.trim(); S.size = n; S.typed = ''; S.sizeDraft = '';
+      save();
       return go('home');
     }
-    if (t.id === 'toJoin') return go('join');
-    if (t.id === 'toMake'){ S.sizeDraft=''; return go('make'); }
-    if (t.id === 'make'){
-      const n = +S.sizeDraft; if (!(n >= 2)) return;
-      S.size = n; S.code = newCode(); S.others = someDefault();
-      try { localStorage.setItem('bu.code', S.code);
-            localStorage.setItem('bu.size', String(n)); } catch(e){}
-      return go('made');
-    }
-    if (t.id === 'enter') return go('home');
+    /* 先月と同じで出す。選び直させない。 */
+    if (t.id === 'again'){ S.picks = [{...S.last}]; return go('check'); }
+    if (t.id === 'none'){ S.picks = []; return go('check'); }
     if (t.id === 'redo'){
-      S.code=''; S.size=0; S.typed=''; S.sizeDraft='';
-      try { localStorage.removeItem('bu.code');
-            localStorage.removeItem('bu.size'); } catch(e){}
-      return go('join');
+      S.firm=''; S.shown=''; S.size=0; S.typed=''; S.sizeDraft='';
+      try { ['bu.firm','bu.shown','bu.size'].forEach(k=>localStorage.removeItem(k)); } catch(e){}
+      return go('setup');
     }
     if (t.id === 'toPick'){ S.pickFor='vote'; return go('pick'); }
     if (t.id === 'toName'){
@@ -860,7 +870,15 @@ function wire(){
     }
     if (t.id === 'toCheck') return go('check');
     if (t.id === 'again')   return go('home');
-    if (t.id === 'send')    return go('done');
+    if (t.id === 'send'){
+      /* 出した中身は残さない。来月また聞くための一人分だけ覚える。 */
+      S.last = S.picks.length ? {...S.picks[0]} : null;
+      S.month = thisMonth();
+      try { S.last ? localStorage.setItem('bu.last', JSON.stringify(S.last))
+                   : localStorage.removeItem('bu.last');
+            localStorage.setItem('bu.month', S.month); } catch(e){}
+      return go('done');
+    }
     if (t.id === 'toTally') return go('tally');
     if (t.id === 'toMail')  return go('mail');
     if (t.id === 'toAfter') return go('after');
@@ -885,8 +903,14 @@ function wire(){
   phone.oninput = e => {
     const t = e.target;
     if (t.id === 'nm'){ S.draft = t.value; $('addPick').disabled = !norm(t.value); return; }
-    if (t.id === 'cd'){ S.typed = t.value; $('join').disabled = !codeOf(t.value); return; }
-    if (t.id === 'sz'){ S.sizeDraft = t.value; $('make').disabled = !(+t.value >= 2); return; }
+    if (t.id === 'fm' || t.id === 'sz'){
+      if (t.id === 'fm') S.typed = t.value; else S.sizeDraft = t.value;
+      const f = firmOf(S.typed), n = +S.sizeDraft;
+      $('same').hidden = !f;
+      $('few').hidden  = !(n >= 1 && n < MIN);
+      $('go').disabled = !(f && n >= MIN);
+      return;
+    }
     if (t.id === 'w1'){ S.lawWhen = t.value; return; }
     if (t.id === 'w2'){ S.lawWhat = t.value;
       $('toRoute').disabled = !(t.value.trim() && S.lawProof); return; }
