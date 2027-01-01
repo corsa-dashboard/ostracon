@@ -191,7 +191,7 @@ select{background:var(--card);border:1px solid var(--line);color:var(--ink);bord
   <div class="panel">
     <div class="vgrid" id="voters"></div>
     <div class="row2">
-      <div class="truth">あなただけに見えている本当の数 ― <b id="truth">0</b> / 15　（届くのは10人から）</div>
+      <div class="truth">あなただけに見えている本当の数 ― <b id="truth">0</b> / <span id="tN">15</span>　（届くのは<span id="tNeed">5</span>人から）</div>
       <div class="btns">
         <button class="b" id="few">少ない人数で</button>
         <button class="b" id="near">あと1人で届く</button>
@@ -277,7 +277,12 @@ const Q = (P - 1n) / 2n;
 const G = 4n;
 
 const N = 15;
-const NEED = 10;   /* 15人の3人に2人 */
+const NEED = 5;    /* 15人の3人に1人以上 */
+/* 見出しの数字も同じ値から書く。直に書くと JS と食い違って気づけない。 */
+addEventListener('DOMContentLoaded', ()=>{
+  const a=document.getElementById('tN'), b=document.getElementById('tNeed');
+  if(a) a.textContent=N; if(b) b.textContent=NEED;
+});
 
 function modPow(b, e, m){
   b %= m; if (b < 0n) b += m;

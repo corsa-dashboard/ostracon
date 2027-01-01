@@ -3,8 +3,8 @@
   "opens": "2026-12-01T00:00:00+09:00",
   "closes": "2026-12-07T23:59:59+09:00",
   "voters": 15,
-  "threshold": 10,
-  "thresholdNote": "役員を除く有権者15人の3人に2人",
+  "threshold": 5,
+  "thresholdNote": "役員を除く有権者15人の3人に1人以上",
   "group": {
     "p": "0x83932af144a18970196ec8867504c6429a00003a43e72ecaf613064677b135d5eda9a1f3c8b748e7b28908981cf9da67757884c68feea230f1bd31500d0c5996cdb7566e1c8388458dc87905b874726f5caa3f5198dbd41db07f3e1a1ae073709046014a443ae37e26b7f9dbb4e0fe0f32a38a1874f9f232820be64b983c0b03",
     "g": "0x4",
