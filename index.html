@@ -130,7 +130,7 @@ body{
   border-bottom:1px solid var(--line);padding-bottom:3px}
 .rail a:hover{color:var(--ink);border-color:var(--ink2)}
 
-.org{display:flex;align-items:center;gap:8px;color:var(--ink2);margin:-4px 0 16px}
+.org{display:flex;align-items:center;gap:8px;color:var(--ink2);margin:18px 0 2px}
 .lnk{background:none;border:0;font:inherit;color:var(--ink2);cursor:pointer;
   padding:6px 8px;margin:-6px -8px;border-radius:8px;text-decoration:underline}
 .lnk:hover{color:var(--ink)} .lnk:active{background:var(--soft)}
@@ -431,8 +431,7 @@ V.home = () => {
   const n = S.picks.length;
   return `
   <div class="ask">会社を任せたくない人はいますか</div>
-  <div class="say lead">月に一度全員が答えます。<b>答えたこと自体は何の手がかりにもなりません。</b></div>
-  <div class="org">${esc(S.dom)} の一人として出します<button class="lnk" id="redo">変える</button></div>
+  <div class="say lead"><b>答えたこと自体は何の手がかりにもなりません。</b></div>
   ${n ? S.picks.map((p,i)=>`
     <div class="opt" data-open="${i}">
       <span class="who">${esc(p.name)}<span>${esc(p.role)}</span></span>
@@ -477,6 +476,7 @@ V.check = () => {
     </div>`
     : `<div class="card"><div class="v"><b>ありません</b></div>
        <div class="l">「いない」として出します</div></div>`}
+  <div class="org">${esc(S.dom)} として出します<button class="lnk" id="redo">変える</button></div>
   <div class="say">誰が何を出したかは会社にも私たちにも分かりません。</div>
   <div class="say">理由は聞きません。<b>理由を書かせると書き方で誰か分かってしまうからです。</b></div>
   <div class="act">
