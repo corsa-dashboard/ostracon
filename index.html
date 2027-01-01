@@ -220,6 +220,12 @@ input:focus,textarea:focus{outline:none;border-color:var(--deep)}
 #sz{-moz-appearance:textfield}
 #sz::-webkit-outer-spin-button,#sz::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .cap{color:var(--ink2);margin-bottom:16px}
+/* つかいかた。三つだけ。番号も本文と同じ大きさで置く。 */
+.step{display:flex;gap:14px;padding:15px 0;border-top:1px solid var(--line)}
+.step+.act{margin-top:26px}
+.step:last-of-type{border-bottom:1px solid var(--line)}
+.step>b{color:var(--ink2);flex:none}
+.step i{display:block;font-style:normal;color:var(--ink2);margin-top:5px}
 /* 合言葉そのもの。ここだけは大きく、声に出して読める形で置く。
    本文の2種類とは別枠で、冒頭と末尾のロゴと同じ枠を借りる。 */
 .code{font-size:var(--mark);font-weight:600;letter-spacing:.14em;
@@ -420,7 +426,7 @@ const need   = () => Math.ceil(voters() * 2 / 3);
 const someDefault = () => Math.round(voters() * 0.73);
 
 const S = {
-  screen: ROOM.code ? 'home' : 'join',
+  screen: ROOM.code ? 'home' : 'how',
   code: ROOM.code,
   size: ROOM.size,
   typed:'',                 /* 入力中の合言葉 */
@@ -441,14 +447,25 @@ const norm = s => s.replace(/[\s\u3000]+/g,'');
 
 const V = {};
 
+/* 出す前に言う。ここを読まずに名前を書かせるのは順番が逆。 */
+V.how = () => `
+  <div class="ask">つかいかた</div>
+  <div class="step"><b>1</b><span>毎月ひとつ名前を書く
+    <i>会社を任せたくない人　いなければ「いません」</i></span></div>
+  <div class="step"><b>2</b><span>誰が書いたかは見えない
+    <i>開くのは合計だけ</i></span></div>
+  <div class="step"><b>3</b><span>三人に二人で外に出る
+    <i>会社と株主に名前だけ届く</i></span></div>
+  <div class="act end"><button class="btn p" id="toJoin">はじめる</button></div>`;
+
 V.join = () => `
   <div class="ask">合言葉を入れてください</div>
   <div class="say lead">社内の誰かから渡されているはずです。
-    <b>アルファベット5文字と数字2桁</b>です。</div>
+    同じ会社の人だけで数えるための<b>アルファベット5文字と数字2桁</b>です。</div>
   <input id="cd" value="${esc(S.typed)}" placeholder="KERAM-98" maxlength="12"
     autocomplete="off" spellcheck="false" autocapitalize="characters">
-  <div class="cap">名前も、メールアドレスも、会社名も聞きません。
-    <b>この端末に残るのは合言葉だけ</b>です。</div>
+  <div class="cap">会社のメールは使いません。<b>使うと会社に記録が残ります。</b>
+    名前もメールアドレスも会社名も聞きません。</div>
   <div class="act end">
     <button class="btn p" id="join" ${codeOf(S.typed)?'':'disabled'}>はじめる</button>
     <button class="sub" id="toMake">まだ誰も使っていない会社ではじめる</button>
@@ -458,7 +475,7 @@ V.join = () => `
 V.make = () => `
   <div class="ask">何人の会社ですか</div>
   <div class="say lead">現場で働く人の数です。
-    <b>任せたくないと思われる側は、入れません。</b></div>
+    <b>任せたくないと思われる側は入れません。</b></div>
   <input id="sz" type="number" min="2" max="500" value="${esc(S.sizeDraft)}" placeholder="15"
     autocomplete="off" inputmode="numeric">
   <div class="cap">3人に2人を超えたかどうかを数えるのに要ります。
@@ -471,15 +488,15 @@ V.made = () => `
   <div class="ask">できました</div>
   <div class="code">${esc(S.code)}</div>
   <div class="say lead">これを社内に配ってください。
-    <b>渡した人の数だけ、この道具は働きます。</b></div>
+    <b>渡した人の数だけこの道具は働きます。</b></div>
   <div class="card">
     <div class="l">渡していい方法</div>
     <div class="v">紙に書く　口で伝える　会社と関係のない連絡先に送る</div>
     <div class="l" style="margin-top:16px">渡さない方がいい方法</div>
     <div class="v">会社のメール　社内チャット　共有フォルダ</div>
   </div>
-  <div class="say">会社が持っているところを通すと、<b>配ったことも受け取ったことも記録に残ります。</b></div>
-  <div class="say">${voters()}人と申告しました。<b>${need()}人が同じ人を選んだとき、外に届きます。</b></div>
+  <div class="say">会社が持っているところを通すと<b>配ったことも受け取ったことも記録に残ります。</b></div>
+  <div class="say">${voters()}人と申告しました。<b>${need()}人が同じ人を選んだとき外に届きます。</b></div>
   <div class="act end"><button class="btn p" id="enter">この合言葉ではじめる</button></div>`;
 
 V.home = () => {
@@ -768,7 +785,7 @@ function hint(){
 }
 
 /* ── 進み方 ─────────────────────────── */
-const BACK = { join:null, make:'join', made:null, home:null, pick:'home', name:'pick', check:'home', done:null,
+const BACK = { how:null, join:'how', make:'join', made:null, home:null, pick:'home', name:'pick', check:'home', done:null,
                tally:'home', mail:'tally', after:'mail',
                lawIntro:'home', lawWhat:'lawIntro', lawRoute:'lawWhat', lawDraft:'lawRoute' };
 
@@ -814,6 +831,7 @@ function wire(){
       try { localStorage.setItem('bu.code', c); } catch(e){}
       return go('home');
     }
+    if (t.id === 'toJoin') return go('join');
     if (t.id === 'toMake'){ S.sizeDraft=''; return go('make'); }
     if (t.id === 'make'){
       const n = +S.sizeDraft; if (!(n >= 2)) return;
