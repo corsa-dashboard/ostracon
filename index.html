@@ -43,6 +43,12 @@ body{
 .open .t{color:var(--ink2);line-height:1.95}
 .open .gap{height:30px}
 .open .rule{width:40px;height:1px;background:var(--line);margin:0 0 40px}
+
+/* 冒頭の見出し。ここは「何なのか」だけを言う。意志は最後のマークが言う。 */
+.open .head{padding:clamp(40px,8vh,92px) 0 0}
+.open .head .hm{display:inline-block;font-weight:600;letter-spacing:.3em;
+  padding-bottom:.42em;border-bottom:1px solid var(--line)}
+.open .head .hs{display:block;color:var(--ink2);margin-top:.95em}
 /* 名前の字そのものが、地面の下から出てくる。
    床の線より下は見えない（overflow:hidden）。字は床下に沈んだ位置から始まり、
    左から順に上がってくる。製品が言っていることを、字がそのままやる。 */
@@ -55,7 +61,7 @@ body{
   transform:translateY(115%);transition:transform 1.05s var(--ease)}
 .open .sig .w i:last-child{margin-right:-.38em}
 .open .sig .sub{display:block;font-size:var(--txt);font-weight:400;letter-spacing:0;
-  color:var(--ink2);margin-top:1.1em}
+  color:var(--ink2);margin-top:1.5em;line-height:2.1;text-wrap:balance}
 
 /* 一拍ずつ、下から上へ。製品の名前と同じ向きに動かす。 */
 .beat{padding:clamp(72px,10vh,132px) 0}
@@ -275,6 +281,11 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:var(--deep)}
 <div class="open">
   <div class="c">
 
+    <div class="head">
+      <span class="hm" role="img" aria-label="OSTRACON">OSTRACON</span>
+      <span class="hs">下から、上へ</span>
+    </div>
+
     <div class="beat lead">
       <div class="b">ひとりなら、ただの不満だ</div>
       <div class="gap"></div>
@@ -301,7 +312,7 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:var(--deep)}
     </div>
 
     <div class="beat mark">
-      <div class="sig"><span class="w" role="img" aria-label="OSTRACON"><i>O</i><i>S</i><i>T</i><i>R</i><i>A</i><i>C</i><i>O</i><i>N</i></span><span class="sub">下から、上へ</span></div>
+      <div class="sig"><span class="w" role="img" aria-label="OSTRACON"><i>O</i><i>S</i><i>T</i><i>R</i><i>A</i><i>C</i><i>O</i><i>N</i></span><span class="sub">二千五百年前のアテナイ<br>割れた壺のかけらに、市民が名前をひとつだけ書いた<br>理由も裁判もない<br>一枚ならただのゴミだが、集まれば事実になる</span></div>
     </div>
 
   </div>
@@ -313,9 +324,9 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:var(--deep)}
     <aside class="rail">
       <div class="mk">OSTRACON</div>
       <ul>
-        <li>毎月、一度だけ答える</li>
-        <li>出した人は、どこにも残らない</li>
-        <li>三分の二を超えたときだけ、外に出る</li>
+        <li>毎月一度だけ答える</li>
+        <li>出した人はどこにも残らない</li>
+        <li>三分の二を超えたときだけ外に出る</li>
       </ul>
       <a href="crypto.html">どうやって数えているのか</a>
     </aside>
@@ -398,12 +409,12 @@ const V = {};
 
 V.join = () => `
   <div class="ask">会社のメールアドレス</div>
-  <div class="say lead">同じ会社の人が集まって、はじめて成立します。
-    <b>@ より後ろで、会社を見分けます。</b></div>
+  <div class="say lead">同じ会社の人が集まってはじめて成立します。
+    <b>@ より後ろで会社を見分けます。</b></div>
   <input type="email" id="em" value="${esc(S.mail)}" placeholder="yamada@example.co.jp"
     autocomplete="off" spellcheck="false">
   <div class="cap">@ より前は保存しません。この端末に残るのは
-    <b>@ より後ろだけ</b>です。誰が使っているかは、私たちにも分かりません。</div>
+    <b>@ より後ろだけ</b>です。誰が使っているかは私たちにも分かりません。</div>
   <div class="act end">
     <button class="btn p" id="join" ${domOf(S.mail)?'':'disabled'}>
       ${domOf(S.mail) ? `${esc(domOf(S.mail))} ではじめる` : 'はじめる'}</button>
@@ -412,8 +423,8 @@ V.join = () => `
 V.home = () => {
   const n = S.picks.length;
   return `
-  <div class="ask">会社を任せたくない人は、いますか</div>
-  <div class="say lead">月に一度、全員が答えます。<b>答えたこと自体は、何の手がかりにもなりません。</b></div>
+  <div class="ask">会社を任せたくない人はいますか</div>
+  <div class="say lead">月に一度全員が答えます。<b>答えたこと自体は何の手がかりにもなりません。</b></div>
   <div class="org">${esc(S.dom)} の一人として出します<button class="lnk" id="redo">変える</button></div>
   ${n ? S.picks.map((p,i)=>`
     <div class="opt" data-open="${i}">
@@ -423,7 +434,7 @@ V.home = () => {
     : ''}
   <button class="btn" id="toPick">${n ? 'もう一人えらぶ' : 'その人を選ぶ'}</button>
   <div class="act">
-    <button class="btn p" id="toCheck">${n ? `${n}人を出す` : 'いません、で出す'}</button>
+    <button class="btn p" id="toCheck">${n ? `${n}人を出す` : '「いません」で出す'}</button>
     <button class="sub" id="toLaw">法律に反することを見た</button>
   </div>`;
 };
@@ -442,9 +453,9 @@ V.pick = () => `
 
 V.name = () => `
   <div class="ask">その人の名前</div>
-  <div class="say lead"><b>${esc(S.pending||'')}</b> の人の、本名を書いてください。</div>
+  <div class="say lead"><b>${esc(S.pending||'')}</b> の人の本名を書いてください。</div>
   <input type="text" id="nm" value="${esc(S.draft)}" placeholder="山田 太郎" autocomplete="off">
-  <div class="cap">同じ役職が何人いても、名前で一人に決まります。書き方の違いは揃えて数えます。</div>
+  <div class="cap">同じ役職が何人いても名前で一人に決まります。書き方の違いは揃えて数えます。</div>
   <div class="act end">
     <button class="btn p" id="addPick" ${norm(S.draft)?'':'disabled'}>決める</button>
   </div>`;
@@ -458,9 +469,9 @@ V.check = () => {
       ${S.picks.map(p=>`<div class="v"><b>${esc(p.name)}</b>　${esc(p.role)}</div>`).join('')}
     </div>`
     : `<div class="card"><div class="v"><b>ありません</b></div>
-       <div class="l">いない、として出します</div></div>`}
-  <div class="say">誰が何を出したかは、会社にも、私たちにも分かりません。</div>
-  <div class="say">理由は聞きません。<b>理由を書かせると、書き方で誰か分かってしまうからです。</b></div>
+       <div class="l">「いない」として出します</div></div>`}
+  <div class="say">誰が何を出したかは会社にも私たちにも分かりません。</div>
+  <div class="say">理由は聞きません。<b>理由を書かせると書き方で誰か分かってしまうからです。</b></div>
   <div class="act">
     <button class="btn p" id="send">出す</button>
     <button class="sub" id="again">えらび直す</button>
@@ -470,8 +481,8 @@ V.check = () => {
 V.done = () => `
   <div class="fin">
     <div class="m">預かりました</div>
-    <p>来月、また同じことを聞きます。<br>
-      出したものは、あなたの端末にも残していません。</p>
+    <p>来月また同じことを聞きます。<br>
+      出したものはあなたの端末にも残していません。</p>
   </div>
   <div class="act end">
     <button class="btn" id="toTally">どうなったら届くのか見る</button>
@@ -483,7 +494,7 @@ V.tally = () => {
   const ok = S.others >= NEED;
   return `
   <div class="ask">どうなったら届くのか</div>
-  <div class="say">同じ人を選んだ人が<b>3人に2人を超えたとき</b>だけ、外に届きます。
+  <div class="say">同じ人を選んだ人が<b>3人に2人を超えたとき</b>だけ外に届きます。
     ${VOTERS}人の会社なら${NEED}人です。</div>
   <div class="say" style="margin-bottom:6px">同じことを思っていた人　<b>${S.others}</b> / ${VOTERS}</div>
   <div class="gauge"><i class="${ok?'y':''}" style="width:${S.others/VOTERS*100}%"></i></div>
@@ -498,7 +509,7 @@ V.tally = () => {
   </div>
   <div class="say" style="margin-top:16px">${ok
     ? '外に届きます。<b>人数も割合も出しません。</b>届くのは役職と名前だけです。'
-    : '誰にも届きません。答えは期限とともに消えます。<b>届かなかったことも、誰にも分かりません。</b>'}</div>
+    : '誰にも届きません。答えは期限とともに消えます。<b>届かなかったことも誰にも分かりません。</b>'}</div>
   <div class="act end"><button class="btn" id="toMail">どこに届くのか見る</button></div>`;
 };
 
@@ -512,25 +523,25 @@ function ownerWord(){
    3つ目から先は、受け取る人が増えるほど「誰かが動くだろう」になって誰も動かない。 */
 V.mail = () => `
   <div class="ask">どこに届くのか</div>
-  <div class="say lead">届け先は2つです。<b>ご本人には、どちらも届きません。</b></div>
+  <div class="say lead">届け先は2つです。<b>ご本人にはどちらも届きません。</b></div>
   <div class="card">
     <div class="v"><b>会社の問い合わせフォーム</b></div>
-    <div class="l">会社が、これを知ります。</div>
+    <div class="l">会社がこれを知ります。</div>
   </div>
   <div class="card">
     <div class="v"><b>${ownerWord()}</b></div>
-    <div class="l">会社の外にいて、経営陣を決める立場の人が知ります。</div>
+    <div class="l">会社の外にいて経営陣を決める立場の人が知ります。</div>
   </div>
-  <div class="say">同じ日に、両方へ送ります。<b>要求は一行も書きません。</b>事実だけを置きます。</div>
+  <div class="say">同じ日に両方へ送ります。<b>要求は一行も書きません。</b>事実だけを置きます。</div>
   <div class="ask" style="margin-top:30px">届く文面</div>
   <div class="mail">
     <div class="ln" style="color:var(--ink2);margin-bottom:8px">${esc(S.dom)}</div>
     ${(S.picks.length?S.picks:[{role:'代表取締役社長',name:'（例）山田 太郎'}])
       .map(p=>`<div class="ln"><b>${esc(p.name)}</b>　${esc(p.role)}</div>`).join('')}
-    <div class="ln" style="margin-top:12px">について、現場で働く人の3人に2人を超えました。</div>
+    <div class="ln" style="margin-top:12px">について現場で働く人の3人に2人を超えました。</div>
   </div>
-  <div class="say">何人だったかは書きません。<b>${VOTERS}人の会社で「75%」と書けば、9人だと一瞬で逆算されるからです。</b></div>
-  <div class="act end"><button class="btn" id="toAfter">そのあと、何が起きるのか</button></div>`;
+  <div class="say">何人だったかは書きません。<b>${VOTERS}人の会社で「75%」と書けば9人だと一瞬で逆算されるからです。</b></div>
+  <div class="act end"><button class="btn" id="toAfter">そのあと何が起きるのか</button></div>`;
 
 /* 届いただけでは会社は答えなくていい。答えさせる道が一つだけある。
    「替えろ」は経営が決めることなので話し合いの対象外。
@@ -538,20 +549,20 @@ V.mail = () => `
    会社の形に関係なく効くので、合同会社でも同じように使える。 */
 V.after = () => `
   <div class="ask">そのあと</div>
-  <div class="say lead">届いただけでは、会社は答えなくて済みます。
-    <b>答えさせる道が、ひとつだけあります。</b></div>
+  <div class="say lead">届いただけでは会社は答えなくて済みます。
+    <b>答えさせる道がひとつだけあります。</b></div>
   <div class="card">
-    <div class="v"><b>社外の組合に、ひとりが入る</b></div>
-    <div class="l">会社の外にある、ひとりでも入れる組合です。
-      働いている人が一人でも入っていれば、会社は話し合いを断れません。</div>
+    <div class="v"><b>社外の組合にひとりが入る</b></div>
+    <div class="l">会社の外にある組合です。ひとりでも入れます。
+      働いている人が一人でも入っていれば会社は話し合いを断れません。</div>
   </div>
   <div class="card">
-    <div class="v"><b>断れないのは、ここまで</b></div>
-    <div class="l">「この人を替えろ」は、話し合いの対象になりません。経営が決めることだからです。
-      「この人の下で、こうなっている」は対象になります。働き方の話だからです。</div>
+    <div class="v"><b>断れないのはここまで</b></div>
+    <div class="l">「この人を替えろ」は話し合いの対象になりません。経営が決めることだからです。
+      「この人の下でこうなっている」は対象になります。働き方の話だからです。</div>
   </div>
-  <div class="say">名簿を出す必要はありません。<b>ただし、ひとりは名乗ることになります。</b></div>
-  <div class="say">だから、順番が大事です。<b>先に、十人いることを確かめる。</b>名乗るのは、そのあとです。</div>`;
+  <div class="say">名簿を出す必要はありません。<b>ただしひとりは名乗ることになります。</b></div>
+  <div class="say">だから順番が大事です。<b>先に十人いることを確かめる。</b>名乗るのはそのあとです。</div>`;
 
 /* 法令違反 ― 署名の箱とは完全に別 */
 V.lawIntro = () => `
@@ -560,7 +571,7 @@ V.lawIntro = () => `
   <div class="card">
     <div class="v"><b>私たちは受け取りません。</b></div>
     <div class="l">あなたを守る体制が無いからです。出す文章を作るところまでは手伝います。
-      そこから先は、ご自分で決めてください。</div>
+      そこから先はご自分で決めてください。</div>
   </div>
   <div class="say">誰の話ですか。</div>
   <button class="opt ${S.lawTarget==='会社'?'on':''}" data-target="会社">
@@ -576,7 +587,7 @@ V.lawIntro = () => `
 
 V.lawWhat = () => `
   <div class="ask">何があったか</div>
-  <div class="say lead">見たこと、聞いたことだけ書いてください。推測は書かないでください。</div>
+  <div class="say lead">見たことと聞いたことだけ書いてください。推測は書かないでください。</div>
   <input type="text" id="w1" value="${esc(S.lawWhen)}" placeholder="いつごろ　例：2026年11月から" autocomplete="off">
   <textarea id="w2" rows="5" placeholder="何があったか　例：残業した分が勤怠に入っていない">${esc(S.lawWhat)}</textarea>
   <div class="cap">証拠はありますか。</div>
@@ -592,9 +603,9 @@ function routeOf(){
   const labour = /残業|勤怠|労働|賃金|給与|給料|休憩|休日|安全|長時間|未払|ハラス|パワハラ|セクハラ|有給|解雇/.test(t);
   const money  = /表示|広告|景品|誇大|偽装|優良誤認|産地|成分|不当/.test(t);
   const tax    = /脱税|申告|帳簿|粉飾|架空|二重帳簿|領収書/.test(t);
-  if (labour) return {to:'労働基準監督署', why:'働き方や賃金のことは、ここが一番強く動けます。'};
-  if (money)  return {to:'消費者庁',       why:'お客さんへの表示や広告のことは、ここが扱います。'};
-  if (tax)    return {to:'国税庁',         why:'お金の申告や帳簿のことは、ここが扱います。'};
+  if (labour) return {to:'労働基準監督署', why:'働き方や賃金のことはここが一番強く動けます。'};
+  if (money)  return {to:'消費者庁',       why:'お客さんへの表示や広告のことはここが扱います。'};
+  if (tax)    return {to:'国税庁',         why:'お金の申告や帳簿のことはここが扱います。'};
   return {to:null};
 }
 
@@ -604,12 +615,12 @@ V.lawRoute = () => {
   <div class="ask">持っていき先</div>
   ${r.to ? `<div class="card"><div class="v"><b>${r.to}</b></div><div class="l">${r.why}</div></div>`
     : `<div class="card"><div class="v"><b>決められませんでした</b></div>
-       <div class="l">書かれた内容からは、どこが扱うか判断できません。
+       <div class="l">書かれた内容からはどこが扱うか判断できません。
          弁護士に相談するのが確実です。</div></div>`}
-  <div class="say">2026年12月1日から、通報を理由にした解雇や懲戒に<b>刑事罰</b>がつきました。
-    通報から1年以内の解雇は、通報が理由だったと推定されます。</div>
-  <div class="say"><b>それでも、守られる保証はありません。</b>
-    法律が変わったことと、あなたが無事でいられることは別の話です。</div>
+  <div class="say">2026年12月1日から通報を理由にした解雇や懲戒に<b>刑事罰</b>がつきました。
+    通報から1年以内の解雇は通報が理由だったと推定されます。</div>
+  <div class="say"><b>それでも守られる保証はありません。</b>
+    法律は変わりました。あなたが無事でいられるかは別の話です。</div>
   <div class="act end"><button class="btn p" id="toDraft">文章を作る</button></div>`;
 };
 
