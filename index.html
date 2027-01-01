@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OSTRACON</title>
-<meta name="claude:search" content="OSTRACON（オストラコン）は、会社で働く人が毎月ひとりずつ匿名で、任せられないと思う役職の人を選んで出す仕組みです。166種類の役職をドラムで回して選び、その人の本名を書きます。出した人の名前はどこにも残りません。3分の2を超えたときだけ、会社の問い合わせフォームと株主の2か所に、役職と名前だけが届きます。法律に反することを見たときの申告文を組み立てる流れも入っています。社内投票、役員不信任、内部通報のための道具です。">
+<meta name="claude:search" content="OSTRACON（オストラコン）は、会社で働く人が毎月ひとりずつ匿名で、任せられないと思う役職の人を選んで出す仕組みです。166種類の役職をドラムで回して選び、その人の本名を書きます。出した人の名前はどこにも残りません。現場で働く人の3人に1人以上が同じ人を選んだときだけ、会社の問い合わせフォームと株主の2か所に、役職と名前だけが届きます。法律に反することを見たときの申告文を組み立てる流れも入っています。社内投票、役員不信任、内部通報のための道具です。">
 <style>
 /* 決めごと ―
    書体 1つ／大きさ 2つ（画面の幅で伸び縮みする）／太さ 2つ 600・400／
@@ -350,7 +350,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--deep)}
       <ul>
         <li>毎月一度だけ答える</li>
         <li>出した人はどこにも残らない</li>
-        <li>三分の二を超えたときだけ外に出る</li>
+        <li>三人に一人以上で外に出る</li>
       </ul>
       <a href="crypto.html">どうやって数えているのか</a>
     </aside>
@@ -444,8 +444,9 @@ const MIN = 10;
 /* 人数は全員が答える。いまは自分の答えだけを持つ。
    サーバーが建ったら、全員の答えの真ん中の値に置きかわる。 */
 const voters = () => S.size || 15;
-const need   = () => Math.ceil(voters() * 2 / 3);
-const someDefault = () => Math.round(voters() * 0.73);
+/* 三分の一「以上」。15人なら5人ちょうどで足り、22人は7.33なので8人から。 */
+const need   = () => Math.ceil(voters() / 3);
+const someDefault = () => Math.max(need(), Math.round(voters() * 0.4));
 
 const S = {
   screen: SAVE.firm ? 'home' : 'how',
@@ -495,7 +496,7 @@ V.setup = () => `
   <div class="say">現場で働く人の数です。<b>任せたくないと思われる側は入れません。</b></div>
   <input id="sz" type="number" min="10" max="500" value="${esc(S.sizeDraft)}" placeholder="15"
     autocomplete="off" inputmode="numeric">
-  <div class="cap">3人に2人を超えたかどうかを数えるのに要ります。おおよそでかまいません。</div>
+  <div class="cap">3人に1人以上が同じ人を選んだかを数えるのに要ります。おおよそでかまいません。</div>
   <div class="cap" id="few" hidden>十人に満たない会社では使えません。
     <b>人数が少ないと結果そのものから誰が出したか絞られます。</b></div>
 
@@ -591,12 +592,12 @@ V.tally = () => {
   const ok = S.others >= need();
   return `
   <div class="ask">どうなったら届くのか</div>
-  <div class="say">同じ人を選んだ人が<b>3人に2人を超えたとき</b>だけ外に届きます。
+  <div class="say">同じ人を選んだ人が<b>3人に1人以上になったとき</b>だけ外に届きます。
     ${voters()}人の会社なら${need()}人です。</div>
   <div class="say" style="margin-bottom:6px">同じことを思っていた人　<b>${S.others}</b> / ${voters()}</div>
   <div class="gauge"><i class="${ok?'y':''}" style="width:${S.others/voters()*100}%"></i></div>
   <div class="num">
-    ${[...new Set([Math.round(voters()*.27), need()-1, need(), Math.round(voters()*.87)])].sort((a,b)=>a-b).map(n=>`<button data-n="${n}" class="${S.others===n?'on':''}">${n}人</button>`).join('')}
+    ${[...new Set([Math.max(1,Math.round(need()*.4)), need()-1, need(), Math.round(voters()*.6)])].sort((a,b)=>a-b).map(n=>`<button data-n="${n}" class="${S.others===n?'on':''}">${n}人</button>`).join('')}
   </div>
   <div class="res">
     ${rows.map(p=>`<div class="r">
@@ -634,9 +635,9 @@ V.mail = () => `
   <div class="mail">
     ${(S.picks.length?S.picks:[{role:'代表取締役社長',name:'（例）山田 太郎'}])
       .map(p=>`<div class="ln"><b>${esc(p.name)}</b>　${esc(p.role)}</div>`).join('')}
-    <div class="ln" style="margin-top:12px">について現場で働く人の3人に2人を超えました。</div>
+    <div class="ln" style="margin-top:12px">について現場で働く人の3人に1人以上が同じ名前を書きました。</div>
   </div>
-  <div class="say">何人だったかは書きません。<b>${voters()}人の会社で「75%」と書けば${Math.round(voters()*.75)}人だと一瞬で逆算されるからです。</b></div>
+  <div class="say">何人だったかは書きません。<b>${voters()}人の会社で「40%」と書けば${Math.round(voters()*.4)}人だと一瞬で逆算されるからです。</b></div>
   <div class="act end"><button class="btn" id="toAfter">そのあと何が起きるのか</button></div>`;
 
 /* 届いただけでは会社は答えなくていい。答えさせる道が一つだけある。
