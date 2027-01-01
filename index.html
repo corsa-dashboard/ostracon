@@ -21,6 +21,8 @@
      PC で 21px のままだと、横幅に対して字が小さすぎて何も伝わらない。 */
   --big:clamp(19px, 1.6vw + 14.5px, 31px);
   --txt:clamp(15px, .35vw + 13.8px, 17px);
+  /* ロゴだけの大きさ。本文の2種類とは別枠で、冒頭と末尾のマークが共用する。 */
+  --mark:clamp(25px, 2.9vw + 12.5px, 46px);
   --pad:clamp(20px, 5vw, 72px);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -46,13 +48,17 @@ body{
 
 /* 冒頭の見出し。ここは「何なのか」だけを言う。意志は最後のマークが言う。 */
 .open .head{padding:clamp(40px,8vh,92px) 0 0}
-.open .head .hm{display:inline-block;font-weight:600;letter-spacing:.3em;
-  padding-bottom:.42em;border-bottom:1px solid var(--line)}
-.open .head .hs{display:block;color:var(--ink2);margin-top:.95em}
+.open .head .hm{display:inline-block;font-size:var(--mark);font-weight:600;
+  letter-spacing:.38em;line-height:1.15}
+.open .head .hm i{font-style:normal}
+.open .head .hm i:last-child{margin-right:-.38em}
+/* 段いっぱいの罫線。ここはレターヘッドなので、字幅ではなく紙の幅で引く。 */
+.open .head .hr{height:1px;background:var(--line);margin:.78em 0 0}
+.open .head .hs{display:block;color:var(--ink2);margin-top:1.15em}
 /* 名前の字そのものが、地面の下から出てくる。
    床の線より下は見えない（overflow:hidden）。字は床下に沈んだ位置から始まり、
    左から順に上がってくる。製品が言っていることを、字がそのままやる。 */
-.open .sig{font-size:var(--big);font-weight:600;line-height:1.3}
+.open .sig{font-size:var(--mark);font-weight:600;line-height:1.2}
 .open .sig .w{display:inline-block;overflow:hidden;position:relative;
   padding-bottom:.2em;letter-spacing:.38em}
 .open .sig .w::after{content:"";position:absolute;left:0;bottom:0;height:1px;
@@ -282,8 +288,9 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:var(--deep)}
   <div class="c">
 
     <div class="head">
-      <span class="hm" role="img" aria-label="OSTRACON">OSTRACON</span>
-      <span class="hs">下から、上へ</span>
+      <span class="hm" role="img" aria-label="OSTRACON"><i>O</i><i>S</i><i>T</i><i>R</i><i>A</i><i>C</i><i>O</i><i>N</i></span>
+      <div class="hr"></div>
+      <span class="hs">書くのは名前だけ</span>
     </div>
 
     <div class="beat lead">
